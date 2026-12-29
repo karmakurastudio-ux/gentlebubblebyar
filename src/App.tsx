@@ -121,6 +121,7 @@ const AtelierAdminDashboard = lazy(() =>
 );
 import {
   auth,
+  completeGoogleRedirectSignIn,
   getFirebaseIdToken,
   onAuthStateChanged,
   signInWithGooglePopup,
@@ -296,18 +297,10 @@ export default function App() {
   const [cookiePrefs, setCookiePrefs] = useState<CookiePreferences>(() => loadCookiePreferences());
   const [isCookieModalOpen, setIsCookieModalOpen] = useState(false);
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [mobilePriceMode, setMobilePriceMode] = useState<MobilePriceDisplayMode>('upfront');
-  const [isMobileKitsOpen, setIsMobileKitsOpen] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      return (
-        window.innerWidth < 768 &&
-        window.sessionStorage.getItem('gb-mobile-kits-dismissed') !== '1'
-      );
-    } catch {
-      return window.innerWidth < 768;
-    }
-  });
+  const [isMobileKitsOpen, setIsMobileKitsOpen] = useState<boolean>(false);
   const [isAdminOpen, setIsAdminOpen] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.location.hash === '#admin' || window.location.search.includes('admin=1');
@@ -380,9 +373,15 @@ export default function App() {
 
   useEffect(() => {
     void testFirestoreConnection();
+    void completeGoogleRedirectSignIn().catch((err) => {
+      if (err instanceof Error && err.message) {
+        setAuthError(err.message);
+      }
+    });
     const unsubscribeSold = subscribeGlobalSoldCounter(setTotalSoldCount);
     const unsubscribeAuth = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
+      if (nextUser) setAuthError(null);
     });
     return () => {
       unsubscribeSold();
@@ -786,10 +785,18 @@ export default function App() {
   }, []);
 
   const handleSignIn = useCallback(async () => {
+    setAuthError(null);
+    setIsSigningIn(true);
     try {
       await signInWithGooglePopup();
-    } catch {
-      // User closed popup or popup blocked
+    } catch (err) {
+      setAuthError(
+        err instanceof Error
+          ? err.message
+          : 'Google Sign-In could not be completed. Please try again or use your email profile below.',
+      );
+    } finally {
+      setIsSigningIn(false);
     }
   }, []);
 
@@ -1384,12 +1391,22 @@ export default function App() {
               </a>
             </nav>
 
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               {/* Saved History / Local Accounts / Google Account Sign-In Trigger */}
               <button
                 type="button"
-                onClick={() => setIsAccountModalOpen(true)}
-                className="px-2.5 sm:px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] hover:border-[var(--ink)]/30 text-[11px] font-medium text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+                onClick={() => {
+                  setAuthError(null);
+                  setIsAccountModalOpen(true);
+                }}
+                aria-label={
+                  user || activeLocalAccount
+                    ? user
+                      ? t.historyBtn
+                      : activeLocalAccount?.displayName || t.historyBtn
+                    : t.signInBtn
+                }
+                className="px-2 sm:px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] hover:border-[var(--ink)]/30 text-[11px] font-medium text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
               >
                 {user || activeLocalAccount ? (
                   <>
@@ -2409,6 +2426,8 @@ export default function App() {
               onSwitchLocalAccount={handleSwitchLocalAccount}
               onDisconnectLocalAccount={handleDisconnectLocalAccount}
               onRefreshTracking={handleRefreshOrderTracking}
+              isSigningIn={isSigningIn}
+              authError={authError}
             />
           </Suspense>
         )}

@@ -7,6 +7,7 @@ import {
 } from 'firebase/analytics';
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   signInWithPopup,
   signInWithRedirect,
@@ -21,12 +22,13 @@ import {
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
-const FIREBASE_MEASUREMENT_ID = firebaseConfig.measurementId || 'G-KLL3EPEDDY';
+const FIREBASE_MEASUREMENT_ID = firebaseConfig.measurementId?.trim() || '';
 
-const app = initializeApp({
-  ...firebaseConfig,
-  measurementId: FIREBASE_MEASUREMENT_ID,
-});
+const app = initializeApp(
+  FIREBASE_MEASUREMENT_ID
+    ? { ...firebaseConfig, measurementId: FIREBASE_MEASUREMENT_ID }
+    : firebaseConfig,
+);
 
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
@@ -34,7 +36,7 @@ export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 let analyticsInstance: Analytics | null = null;
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && FIREBASE_MEASUREMENT_ID) {
   void isAnalyticsSupported()
     .then((supported) => {
       if (supported) {
@@ -134,6 +136,26 @@ export async function getFirebaseIdToken(forceRefresh = false): Promise<string |
   }
 }
 
+export async function completeGoogleRedirectSignIn(): Promise<User | null> {
+  try {
+    const result = await getRedirectResult(auth);
+    if (result?.user) {
+      trackFirebaseEvent('login', { method: 'google_redirect' });
+      return result.user;
+    }
+    return null;
+  } catch (error) {
+    const code = (error as { code?: string })?.code ?? '';
+    if (code === 'auth/unauthorized-domain') {
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+      throw new Error(
+        `Domain "${host}" must be added in Firebase Console → Authentication → Settings → Authorized domains.`,
+      );
+    }
+    return null;
+  }
+}
+
 export async function signInWithGooglePopup(): Promise<User | null> {
   try {
     const result = await signInWithPopup(auth, googleProvider);
@@ -145,9 +167,18 @@ export async function signInWithGooglePopup(): Promise<User | null> {
       await signInWithRedirect(auth, googleProvider);
       return null;
     }
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      return null;
+    }
     if (code === 'auth/unauthorized-domain') {
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
       throw new Error(
-        'Domain is not yet authorized in Firebase Console → Authentication → Settings → Authorized domains.',
+        `Domain "${host}" is not yet authorized in Firebase Console → Authentication → Settings → Authorized domains.`,
+      );
+    }
+    if (code === 'auth/operation-not-allowed') {
+      throw new Error(
+        'Google Sign-In provider is disabled in Firebase Console → Authentication → Sign-in method.',
       );
     }
     throw error;

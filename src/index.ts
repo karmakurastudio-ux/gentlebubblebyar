@@ -221,6 +221,9 @@ function stripUpstreamLeakageAndHardenSecurity(headers: Headers): void {
   if (!headers.has('Strict-Transport-Security')) {
     headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   }
+  if (!headers.has('Cross-Origin-Opener-Policy')) {
+    headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  }
 }
 
 function rewriteLocationHeader(
@@ -776,26 +779,90 @@ export default {
       return Response.redirect(canonical.toString(), 301);
     }
 
-    // 2. Dynamic Cloudflare SEO Sitemap & Robots edge routes
-    if (url.pathname === '/sitemap.xml' && request.method === 'GET') {
-      const headers = new Headers({
-        'Content-Type': 'application/xml; charset=utf-8',
-        'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
-      });
-      stripUpstreamLeakageAndHardenSecurity(headers);
-      return new Response(buildEdgeSitemapXml(primaryDomain), { status: 200, headers });
-    }
+    // 2. Cloudflare Edge SEO Discovery Files (serve static public/* first with strict headers, full fallback)
+    const seoStaticContentTypes: Record<string, string> = {
+      '/robots.txt': 'text/plain; charset=utf-8',
+      '/sitemap.xml': 'application/xml; charset=utf-8',
+      '/sitemap-index.xml': 'application/xml; charset=utf-8',
+      '/image-sitemap.xml': 'application/xml; charset=utf-8',
+      '/llms.txt': 'text/plain; charset=utf-8',
+      '/llms-full.txt': 'text/plain; charset=utf-8',
+      '/ai-summary.json': 'application/json; charset=utf-8',
+      '/feed.xml': 'application/rss+xml; charset=utf-8',
+      '/site.webmanifest': 'application/manifest+json; charset=utf-8',
+    };
 
-    if (url.pathname === '/robots.txt' && request.method === 'GET') {
-      const headers = new Headers({
-        'Content-Type': 'text/plain; charset=utf-8',
-        'Cache-Control': 'public, max-age=3600',
-      });
-      stripUpstreamLeakageAndHardenSecurity(headers);
-      return new Response(
-        `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://${primaryDomain}/sitemap.xml\n`,
-        { status: 200, headers },
-      );
+    if (request.method === 'GET' && url.pathname in seoStaticContentTypes) {
+      const contentType = seoStaticContentTypes[url.pathname];
+      if (env.ASSETS) {
+        const staticResp = await env.ASSETS.fetch(request);
+        if (staticResp.ok) {
+          const headers = new Headers(staticResp.headers);
+          headers.set('Content-Type', contentType);
+          headers.set('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+          headers.set('X-Robots-Tag', 'all');
+          stripUpstreamLeakageAndHardenSecurity(headers);
+          return new Response(staticResp.body, { status: 200, headers });
+        }
+      }
+      if (url.pathname === '/sitemap.xml') {
+        const headers = new Headers({
+          'Content-Type': contentType,
+          'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+          'X-Robots-Tag': 'all',
+        });
+        stripUpstreamLeakageAndHardenSecurity(headers);
+        return new Response(buildEdgeSitemapXml(primaryDomain), { status: 200, headers });
+      }
+      if (url.pathname === '/robots.txt') {
+        const headers = new Headers({
+          'Content-Type': contentType,
+          'Cache-Control': 'public, max-age=3600',
+          'X-Robots-Tag': 'all',
+        });
+        stripUpstreamLeakageAndHardenSecurity(headers);
+        return new Response(
+          [
+            'User-agent: *',
+            'Allow: /',
+            'Allow: /gallery-photos/',
+            'Allow: /assets/',
+            'Disallow: /api/',
+            '',
+            'User-agent: Googlebot',
+            'Allow: /',
+            '',
+            'User-agent: Googlebot-Image',
+            'Allow: /',
+            '',
+            'User-agent: Bingbot',
+            'Allow: /',
+            '',
+            'User-agent: OAI-SearchBot',
+            'Allow: /',
+            '',
+            'User-agent: GPTBot',
+            'Allow: /',
+            '',
+            'User-agent: PerplexityBot',
+            'Allow: /',
+            '',
+            'User-agent: ClaudeBot',
+            'Allow: /',
+            '',
+            'User-agent: Google-Extended',
+            'Allow: /',
+            '',
+            `Sitemap: https://${primaryDomain}/sitemap-index.xml`,
+            `Sitemap: https://${primaryDomain}/sitemap.xml`,
+            `Sitemap: https://${primaryDomain}/image-sitemap.xml`,
+            `# AI Guide: https://${primaryDomain}/llms.txt`,
+            `# Full AI Knowledge Base: https://${primaryDomain}/llms-full.txt`,
+            '',
+          ].join('\n'),
+          { status: 200, headers },
+        );
+      }
     }
 
     // 3. Strict CORS preflight handling for /api/* routes
@@ -1348,8 +1415,14 @@ export default {
       const responseHeaders = new Headers(assetResponse.headers);
       hardenSetCookieHeaders(assetResponse.headers, responseHeaders, originHost, primaryDomain);
       stripUpstreamLeakageAndHardenSecurity(responseHeaders);
-      if (url.pathname.startsWith('/assets/')) {
+      if (
+        url.pathname.startsWith('/assets/') ||
+        url.pathname.startsWith('/gallery-photos/') ||
+        url.pathname === '/og-preview.jpg' ||
+        url.pathname === '/twitter-preview.jpg'
+      ) {
         responseHeaders.set('Cache-Control', 'public, max-age=31536000, immutable');
+        responseHeaders.set('X-Robots-Tag', 'index, follow, max-image-preview:large');
       } else if (url.pathname === '/' || url.pathname.endsWith('.html')) {
         responseHeaders.set('Cache-Control', 'public, max-age=0, must-revalidate');
       }

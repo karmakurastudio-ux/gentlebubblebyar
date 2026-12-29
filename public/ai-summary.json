@@ -1,11 +1,31 @@
 {
+  "schemaVersion": "2026-12",
   "brand": "GentleBubble by AR",
+  "alternateName": "Atelier Archawee Bangkok",
   "founder": "Archawee",
   "location": "Lad Phrao, Bangkok, Thailand",
   "url": "https://gentlebubblebyar.com/",
+  "icon": "https://gentlebubblebyar.com/icon-512.png",
+  "ogPreview": "https://gentlebubblebyar.com/og-preview.jpg",
   "social": "https://www.instagram.com/gentlebubble.ar/",
   "languages": ["th", "en"],
   "currency": "THB",
+  "endpoints": {
+    "sitemapIndex": "https://gentlebubblebyar.com/sitemap-index.xml",
+    "sitemap": "https://gentlebubblebyar.com/sitemap.xml",
+    "imageSitemap": "https://gentlebubblebyar.com/image-sitemap.xml",
+    "llmsTxt": "https://gentlebubblebyar.com/llms.txt",
+    "llmsFullTxt": "https://gentlebubblebyar.com/llms-full.txt",
+    "rssFeed": "https://gentlebubblebyar.com/feed.xml",
+    "manifest": "https://gentlebubblebyar.com/site.webmanifest"
+  },
+  "shippingAndReturns": {
+    "originCountry": "TH",
+    "dispatchCity": "Bangkok",
+    "internationalShipping": true,
+    "returnWindowDays": 14,
+    "customBrassEngraving": true
+  },
   "signatureArchitecture": {
     "soaps": "50% translucent botanical crystal gel with 24k gold leaf + 50% opaque whipped organic butter cream with carved diagonal grooves and GentleBubble seal",
     "bathBombs": "Spiral-grooved fast-dissolve mineral spheres finished with translucent Himalayan/Epsom bath salt crystals and 24k gold leaf",
@@ -15,6 +35,7 @@
   "collections": [
     {
       "slug": "soaps",
+      "url": "https://gentlebubblebyar.com/?category=soaps",
       "name": "Signature 30 Gold-Leaf Scrub Soaps",
       "priceRangeThb": [600, 2500],
       "moods": ["Dark Espresso & Cacao", "Bright Milk & Coastal Sea", "Thai & Global Holiday"],
@@ -22,6 +43,7 @@
     },
     {
       "slug": "bath-bombs",
+      "url": "https://gentlebubblebyar.com/?category=bath-bombs",
       "name": "30 Vitamin & Mineral Crystal Bath Bombs",
       "priceRangeThb": [750, 2000],
       "moods": ["Wine Antioxidant", "Silky Camel & Goat Milk", "Kelp & Pink Salt"],
@@ -29,13 +51,15 @@
     },
     {
       "slug": "fruit-duos",
+      "url": "https://gentlebubblebyar.com/?category=fruit-duos",
       "name": "Luxury Fruit Duos & Dead Sea Jelly Soaps",
       "priceRangeThb": [600, 2500],
       "moods": ["5% Vit-C Alphonso Mango", "3% Kojic Strawberry", "Dead Sea Mud & Valrhona Cacao"],
       "heroImage": "https://gentlebubblebyar.com/gallery-photos/duo_alphonso_mango_bright_1795424502037.jpg"
     },
     {
-      "slug": "bright-duos",
+      "slug": "category-2",
+      "url": "https://gentlebubblebyar.com/?category=category-2",
       "name": "5 Bright Dual-Accent 50/50 Crystal & Butter Soaps",
       "priceRangeThb": [600, 2500],
       "moods": ["Sunlit Honey & Rose", "Violet & Burgundy", "Navy & Olive", "Peach & Mint", "Turquoise & Amber"],
@@ -43,6 +67,7 @@
     },
     {
       "slug": "marble-coffrets",
+      "url": "https://gentlebubblebyar.com/#gifting",
       "name": "Carved Marble Chest Ritual Suites",
       "priceRangeThb": [2900, 9200],
       "moods": ["4-Item Ritual Quartet", "10-Bar Collector Trunk", "9-Bomb Spa Chest"],

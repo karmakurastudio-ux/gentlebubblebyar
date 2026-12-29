@@ -28,7 +28,7 @@ const MODE_SEO_META: Record<SeoCatalogMode, ModeSeoMeta> = {
       'Hand-poured 50/50 translucent crystal gel and whipped organic butter soaps with 24k gold leaf, carved scrub grooves, mineral salt bath bombs, and matching marble chests.',
     descTh:
       'สบู่ทำมือผสาน 50/50 ครึ่งเจลใสทองคำ 24K และครึ่งครีมบัตเตอร์นุ่ม พร้อมร่องแกะสลักขัดผิว บาธบอมบ์เกลือแร่ และหีบหินอ่อนคู่เทียนหอม 50/50',
-    photoFilename: 'wood_plate_gentle_bubble_logo_1794708237063.jpg',
+    photoFilename: '/og-preview.jpg',
     collectionNameEn: '50/50 Half-Crystal & Gold Leaf Signature Soaps',
     collectionNameTh: 'คอลเลกชันสบู่ซิกเนเจอร์ 50/50 ครึ่งเจลใสและทองคำ 24K',
   },
@@ -39,7 +39,7 @@ const MODE_SEO_META: Record<SeoCatalogMode, ModeSeoMeta> = {
       'Slow-risen bath spheres with translucent bath salt crystals, carved fast-dissolve spiral grooves, cellar wines, and silk milk botanicals for deeply soothing warm-water soaks.',
     descTh:
       'บาธบอมบ์ผลึกเกลือแร่โปร่งแสงแกะร่องเกลียวละลายนุ่ม ผสานน้ำนมอ่อนโยนและสารสกัดพฤกษศาสตร์ เพื่อค่ำคืนอาบน้ำแสนผ่อนคลาย',
-    photoFilename: 'bb2_1_bright_1795400894994.jpg',
+    photoFilename: '/gallery-photos/bb2_bright_epsom_pink_salt_1794908944906.jpg',
     collectionNameEn: 'Carved Spiral & Mineral Salt Bath Bombs',
     collectionNameTh: 'บาธบอมบ์ผลึกเกลือแร่และร่องเกลียวละลายน้ำอุ่น',
   },
@@ -50,7 +50,7 @@ const MODE_SEO_META: Record<SeoCatalogMode, ModeSeoMeta> = {
       'Alphonso mango, alpine strawberry, and mineral-rich Dead Sea mud with Valrhona cacao poured 50/50 for sunlit radiance and evening grounding.',
     descTh:
       'ความฉ่ำใสของมะม่วงอัลฟองโซ สตรอว์เบอร์รี่ และโคลนทะเลเดดซีคู่ดาร์กโกโก้ เทผสาน 50/50 เพื่อผิวโกลว์นุ่มเนียนตลอดวัน',
-    photoFilename: 'duo_mangifera_mango_1794709391003.jpg',
+    photoFilename: '/gallery-photos/duo_alphonso_mango_bright_1795424502037.jpg',
     collectionNameEn: 'Orchard Fruit Duos & Dead Sea Cacao Collection',
     collectionNameTh: 'คอลเลกชันผลไม้ดูโอและแร่ธาตุทะเลเดดซี',
   },
@@ -61,7 +61,7 @@ const MODE_SEO_META: Record<SeoCatalogMode, ModeSeoMeta> = {
       'Explore all Bright Dual-Accent 50/50 translucent-to-cream soaps, 24k gold bars, mineral bath bombs, and 4-piece Roman marble quartet gift chests.',
     descTh:
       'สำรวจสบู่คู่สีไบรท์ 50/50 ครึ่งเจลใสครึ่งครีมครบทุกคู่สี พร้อมบาธบอมบ์และหีบหินอ่อน 4 ชิ้นเข้าคู่กลิ่นและสี',
-    photoFilename: 'bright_half_honey_rose_1796199722382.jpg',
+    photoFilename: '/gallery-photos/bright_half_yellow_pink_1796177568959.jpg',
     collectionNameEn: 'Dual-Accent 50/50 Complete Soap & Bath Bomb Archive',
     collectionNameTh: 'คลังสบู่คู่สีไบรท์ครึ่งใสครึ่งครีมและตำรับครบชุด',
   },
@@ -72,7 +72,7 @@ const MODE_SEO_META: Record<SeoCatalogMode, ModeSeoMeta> = {
       'Candlelit abbey herbs, honeyed resin, and heirloom 50/50 soaps paired with mineral bath bombs in carved Nero Marquina marble coffrets.',
     descTh:
       'กลิ่นสมุนไพรโบราณ น้ำผึ้งป่า และแสงเทียนแห่งวิหารยุคกลาง จับคู่สบู่ 50/50 กับบาธบอมบ์ในหีบหินอ่อนดำแกะสลัก',
-    photoFilename: 'marble_chest_quartet_box_1796143828924.jpg',
+    photoFilename: '/gallery-photos/case_dark_marble_loofah_1794827151204.jpg',
     collectionNameEn: 'Medieval Art Era Bathing Pairings',
     collectionNameTh: 'คอลเลกชันศิลปะยุคกลาง',
   },
@@ -83,7 +83,7 @@ const MODE_SEO_META: Record<SeoCatalogMode, ModeSeoMeta> = {
       'Sunlit Florentine citrus blossom, almond cream, and Calacatta marble bath rituals uniting 50/50 gold leaf bars and mineral spheres.',
     descTh:
       'ความอ่อนโยนของดอกส้มอิตาเลียน น้ำนมอัลมอนด์ และหินอ่อนคาลากัตตา ผสานสบู่ทองคำ 24K และบาธบอมบ์',
-    photoFilename: 'candle_sunlit_mango_gold_1795631206370.jpg',
+    photoFilename: '/gallery-photos/candle_bright_mango_vitc_1795773094436.jpg',
     collectionNameEn: 'Renaissance Art Era Bathing Pairings',
     collectionNameTh: 'คอลเลกชันศิลปะเรอเนซองส์',
   },
@@ -94,7 +94,7 @@ const MODE_SEO_META: Record<SeoCatalogMode, ModeSeoMeta> = {
       'Opulent gilded jasmine, roasted cacao crema, and dramatic 50/50 chiaroscuro soap pairings poured for unhurried evening rituals.',
     descTh:
       'ความหรูหราของดอกมะลิทองคำ ดาร์กโกโก้ และสบู่ 50/50 ทูโทนอันวิจิตรสำหรับค่ำคืนอันแสนพิเศษ',
-    photoFilename: 'tall_bar_sambuca_gold_1794695031750.jpg',
+    photoFilename: '/gallery-photos/tall_espresso_noir_1794830230537.jpg',
     collectionNameEn: 'Baroque Art Era Bathing Pairings',
     collectionNameTh: 'คอลเลกชันศิลปะบาโรก',
   },
@@ -105,7 +105,7 @@ const MODE_SEO_META: Record<SeoCatalogMode, ModeSeoMeta> = {
       'Dreamy Damascus rose milk, soft mist, and rose-gold crystal soaps crafted for gentle sensitive skin care.',
     descTh:
       'ความหวานละมุนของนมกุหลาบดามัสก์ หมอกยามรุ่งอรุณ และสบู่คริสตัลโรสโกลด์ 24K ที่โอบกอดผิวอย่างอ่อนโยน',
-    photoFilename: 'candle_rosewood_silk_1795631222845.jpg',
+    photoFilename: '/gallery-photos/tall_valentine_rose_1794830285499.jpg',
     collectionNameEn: 'Romanticism Art Era Bathing Pairings',
     collectionNameTh: 'คอลเลกชันศิลปะโรแมนติก',
   },
@@ -116,7 +116,7 @@ const MODE_SEO_META: Record<SeoCatalogMode, ModeSeoMeta> = {
       'Lucid botanical balance, quiet white tea mist, and checkered marble bath rituals crafted for serene mornings.',
     descTh:
       'ความสมดุลอันบริสุทธิ์ของใบชาขาว ละอองน้ำค้างยามเช้า และหีบหินอ่อนลายตารางที่มอบความสงบสบายใจ',
-    photoFilename: 'case_checkered_holidays_1795631191290.jpg',
+    photoFilename: '/gallery-photos/case_checkered_occasions_loofah_1794827151713.jpg',
     collectionNameEn: 'Enlightenment Art Era Bathing Pairings',
     collectionNameTh: 'คอลเลกชันศิลปะยุคภูมิธรรม',
   },
@@ -141,7 +141,9 @@ export const SeoHeadSync: React.FC<SeoHeadSyncProps> = ({ catalogMode, lang }) =
       catalogMode === 'soaps'
         ? `${ORIGIN_URL}/`
         : `${ORIGIN_URL}/?category=${encodeURIComponent(catalogMode)}`;
-    const imageUrl = `${ORIGIN_URL}/gallery-photos/${meta.photoFilename}`;
+    const imageUrl = meta.photoFilename.startsWith('/')
+      ? `${ORIGIN_URL}${meta.photoFilename}`
+      : `${ORIGIN_URL}/gallery-photos/${meta.photoFilename}`;
 
     document.documentElement.lang = lang;
     document.title = title;
@@ -152,9 +154,15 @@ export const SeoHeadSync: React.FC<SeoHeadSyncProps> = ({ catalogMode, lang }) =
     upsertMetaTag('property', 'og:url', canonicalUrl);
     upsertMetaTag('property', 'og:locale', lang === 'th' ? 'th_TH' : 'en_US');
     upsertMetaTag('property', 'og:image', imageUrl);
+    upsertMetaTag('property', 'og:image:secure_url', imageUrl);
+    upsertMetaTag('property', 'og:image:alt', title);
+    upsertMetaTag('property', 'og:image:width', meta.photoFilename === '/og-preview.jpg' ? '1200' : '1200');
+    upsertMetaTag('property', 'og:image:height', meta.photoFilename === '/og-preview.jpg' ? '630' : '1200');
     upsertMetaTag('name', 'twitter:title', title);
     upsertMetaTag('name', 'twitter:description', description);
+    upsertMetaTag('name', 'twitter:url', canonicalUrl);
     upsertMetaTag('name', 'twitter:image', imageUrl);
+    upsertMetaTag('name', 'twitter:image:alt', title);
 
     let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonicalLink) {

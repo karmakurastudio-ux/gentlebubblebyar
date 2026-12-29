@@ -1,0 +1,10 @@
+/* TEAM */
+Atelier & Founder: Archawee — GentleBubble by AR
+Location: Lad Phrao, Bangkok, Thailand
+Instagram: https://www.instagram.com/gentlebubble.ar/
+Website: https://gentlebubblebyar.com/
+
+/* SITE */
+Last update: 2026-12-29
+Language: Thai / English
+Standards: HTML5, CSS3, Schema.org JSON-LD, OpenGraph, Twitter Cards, W3C Web App Manifest, llms.txt, RSS 2.0, IndexNow

@@ -46,6 +46,8 @@ interface AccountHistoryModalProps {
   onSwitchLocalAccount: (accountId: string) => void;
   onDisconnectLocalAccount: () => void;
   onRefreshTracking?: () => Promise<void>;
+  isSigningIn?: boolean;
+  authError?: string | null;
 }
 
 const ORDER_STAGES: Array<{
@@ -113,6 +115,8 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
   onSwitchLocalAccount,
   onDisconnectLocalAccount,
   onRefreshTracking,
+  isSigningIn = false,
+  authError = null,
 }) => {
   const { lang, t } = useLanguage();
   const [tab, setTab] = useState<'orders' | 'viewed' | 'accounts'>(
@@ -158,7 +162,7 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#241E2C]/65 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#241E2C]/65 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={t.historyTitle}
@@ -274,14 +278,29 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
 
                 <button
                   type="button"
+                  disabled={isSigningIn}
                   onClick={onSignIn}
-                  className="luxury-3d-pill inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 shrink-0"
+                  className="luxury-3d-pill inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-60 shrink-0"
                   style={{ backgroundColor: accentHex, color: accentTextHex }}
                 >
                   <LogIn className="w-3.5 h-3.5" />
-                  <span>{t.signInBtn} Google</span>
+                  <span>
+                    {isSigningIn
+                      ? lang === 'th'
+                        ? 'กำลังเชื่อมต่อ Google...'
+                        : 'Connecting Google...'
+                      : `${t.signInBtn} Google`}
+                  </span>
                 </button>
               </div>
+              {authError && (
+                <div
+                  role="alert"
+                  className="px-3 py-2 rounded-xl border border-amber-500/35 bg-amber-500/10 text-[11px] text-[var(--ink)] leading-relaxed"
+                >
+                  {authError}
+                </div>
+              )}
 
               {/* Instant Local Collector Account Creation */}
               <form
@@ -319,7 +338,7 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
 
           {/* Tabs: Orders & Tracking | Viewed Formulas | Local Accounts Directory */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] flex-1 min-w-[260px]">
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] flex-1 min-w-0">
               <button
                 type="button"
                 onClick={() => setTab('orders')}

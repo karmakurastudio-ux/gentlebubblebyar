@@ -1,5 +1,20 @@
-# GentleBubble by AR — Crawlers, Google Photos / Google Images & AI Summarizers
+# GentleBubble by AR — Search Engines, Bing, Google Images, Social Previews & AI Crawlers
+# Canonical: https://gentlebubblebyar.com/
+
 User-agent: *
+Allow: /
+Allow: /gallery-photos/
+Allow: /assets/
+Allow: /og-preview.jpg
+Allow: /twitter-preview.jpg
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /ai-summary.json
+Allow: /feed.xml
+Disallow: /api/
+Disallow: /admin
+
+User-agent: Googlebot
 Allow: /
 Allow: /gallery-photos/
 Allow: /assets/
@@ -9,8 +24,36 @@ User-agent: Googlebot-Image
 Allow: /
 Allow: /gallery-photos/
 Allow: /assets/
+Allow: /og-preview.jpg
 
 User-agent: Google-Extended
+Allow: /
+
+User-agent: GoogleOther
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+Allow: /gallery-photos/
+Allow: /assets/
+Disallow: /api/
+
+User-agent: BingPreview
+Allow: /
+
+User-agent: msnbot
+Allow: /
+Disallow: /api/
+
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /api/
+
+User-agent: Applebot
+Allow: /
+Disallow: /api/
+
+User-agent: Applebot-Extended
 Allow: /
 
 User-agent: OAI-SearchBot
@@ -19,12 +62,42 @@ Allow: /
 User-agent: GPTBot
 Allow: /
 
+User-agent: ChatGPT-User
+Allow: /
+
 User-agent: PerplexityBot
 Allow: /
 
 User-agent: ClaudeBot
 Allow: /
 
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: LinkedInBot
+Allow: /
+
+User-agent: Linespider
+Allow: /
+
+Sitemap: https://gentlebubblebyar.com/sitemap-index.xml
 Sitemap: https://gentlebubblebyar.com/sitemap.xml
 Sitemap: https://gentlebubblebyar.com/image-sitemap.xml
-# Structured AI catalog guide: https://gentlebubblebyar.com/llms.txt
+
+# AI & LLM Catalog Guides:
+# https://gentlebubblebyar.com/llms.txt
+# https://gentlebubblebyar.com/llms-full.txt
+# https://gentlebubblebyar.com/ai-summary.json
+# https://gentlebubblebyar.com/feed.xml

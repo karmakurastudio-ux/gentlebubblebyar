@@ -1,0 +1,64 @@
+{
+  "name": "GentleBubble by AR — 24k Gold Scrub Soaps & Vitamin Bath Bombs",
+  "short_name": "GentleBubble",
+  "description": "Artisanal Bangkok savonnerie crafting 50/50 translucent crystal & whipped organic butter 24k gold scrub soaps, mineral salt bath bombs, matching aromatic candles, and carved marble coffrets.",
+  "id": "https://gentlebubblebyar.com/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF6F0",
+  "theme_color": "#7360A8",
+  "lang": "th",
+  "dir": "ltr",
+  "categories": ["shopping", "lifestyle", "beauty"],
+  "icons": [
+    {
+      "src": "/favicon-48x48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Signature 50/50 Soaps",
+      "short_name": "Soaps",
+      "url": "/?category=soaps",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Mineral Bath Bombs",
+      "short_name": "Bath Bombs",
+      "url": "/?category=bath-bombs",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Fruit Duos & Dead Sea",
+      "short_name": "Fruit Duos",
+      "url": "/?category=fruit-duos",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

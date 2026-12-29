@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>GentleBubble by AR — Bangkok Botanical Savonnerie</title>
+    <link>https://gentlebubblebyar.com/</link>
+    <description>Hand-poured 50/50 translucent crystal &amp; organic cream 24k gold scrub soaps, mineral salt bath bombs, matching aromatic candles, and carved marble gift chests crafted in Bangkok.</description>
+    <language>th-TH</language>
+    <lastBuildDate>Tue, 29 Dec 2026 12:00:00 +0000</lastBuildDate>
+    <atom:link href="https://gentlebubblebyar.com/feed.xml" rel="self" type="application/rss+xml" />
+    <image>
+      <url>https://gentlebubblebyar.com/icon-512.png</url>
+      <title>GentleBubble by AR</title>
+      <link>https://gentlebubblebyar.com/</link>
+    </image>
+    <item>
+      <title>Sunlit Honey &amp; Pink Damask Rose 50/50 24k Gold Scrub Soap</title>
+      <link>https://gentlebubblebyar.com/?category=category-2</link>
+      <guid isPermaLink="false">gentlebubble-bright-yellow-pink</guid>
+      <pubDate>Tue, 29 Dec 2026 10:00:00 +0000</pubDate>
+      <description>50% translucent honey crystal gel suspended with genuine 24k gold leaf fused with 50% opaque whipped damask rose cream butter, 5% Vitamin C, and 4% Niacinamide (฿1,000).</description>
+      <media:content url="https://gentlebubblebyar.com/gallery-photos/bright_half_yellow_pink_1796177568959.jpg" medium="image" />
+    </item>
+    <item>
+      <title>Mangifera Lumina 50/50 Alphonso Mango &amp; Jasmine Sablé Soap</title>
+      <link>https://gentlebubblebyar.com/?category=fruit-duos</link>
+      <guid isPermaLink="false">gentlebubble-mangifera-lumina</guid>
+      <pubDate>Tue, 29 Dec 2026 09:30:00 +0000</pubDate>
+      <description>5.0% Vitamin C brightening sunlit Alphonso mango crystal half paired with creamy jasmine rice sablé butter and 24k yellow gold leaf (฿1,000).</description>
+      <media:content url="https://gentlebubblebyar.com/gallery-photos/duo_alphonso_mango_bright_1795424502037.jpg" medium="image" />
+    </item>
+    <item>
+      <title>Rose Quartz &amp; Himalayan Pink Salt Engraved Mineral Bath Bomb</title>
+      <link>https://gentlebubblebyar.com/?category=bath-bombs</link>
+      <guid isPermaLink="false">gentlebubble-rose-quartz-bath-bomb</guid>
+      <pubDate>Tue, 29 Dec 2026 09:00:00 +0000</pubDate>
+      <description>Spiral-grooved fast-dissolving vitamin bath sphere encrusted with translucent Himalayan pink bath salt crystals and 24k gold flakes (฿750).</description>
+      <media:content url="https://gentlebubblebyar.com/gallery-photos/bb2_bright_epsom_pink_salt_1794908944906.jpg" medium="image" />
+    </item>
+    <item>
+      <title>4-Piece Carved Marble Ritual Chest Quartet</title>
+      <link>https://gentlebubblebyar.com/#gifting</link>
+      <guid isPermaLink="false">gentlebubble-marble-quartet</guid>
+      <pubDate>Tue, 29 Dec 2026 08:30:00 +0000</pubDate>
+      <description>Carved Calacatta white, Nero Marquina dark, or checkered marble keepsake chest holding a 50/50 24k gold soap bar, mineral bath bomb, matching 50/50 aromatic candle, and natural loofah (฿2,950).</description>
+      <media:content url="https://gentlebubblebyar.com/gallery-photos/marble_chest_quartet_box_1796143828924.jpg" medium="image" />
+    </item>
+  </channel>
+</rss>

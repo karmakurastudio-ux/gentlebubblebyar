@@ -14,7 +14,7 @@ ORIGIN_HOST = ""
 directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*", "/sitemap.xml", "/robots.txt"]
+run_worker_first = ["/api/*", "/sitemap.xml", "/sitemap-index.xml", "/image-sitemap.xml", "/robots.txt", "/llms.txt", "/llms-full.txt", "/ai-summary.json", "/feed.xml", "/site.webmanifest"]
 
 [[d1_databases]]
 binding = "DB"

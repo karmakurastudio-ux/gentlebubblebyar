@@ -900,7 +900,14 @@ async function createAppServer() {
     }
   });
 
-  // Indexable Google Photos / Google Images gallery photography endpoint
+  // Allow Firebase Google Sign-In popups cleanly across origins
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    next();
+  });
+
+  // Indexable Google Photos / Google Images gallery photography endpoint (prefer optimized public/gallery-photos)
+  const publicGalleryDir = path.resolve(import.meta.dirname, 'public/gallery-photos');
   const galleryImagesDir = path.resolve(import.meta.dirname, 'src/assets/images');
   app.get('/gallery-photos/:filename', (req: Request, res: Response) => {
     const filename = path.basename(String(req.params.filename || ''));
@@ -908,14 +915,21 @@ async function createAppServer() {
       res.status(404).end();
       return;
     }
-    const candidate = path.join(galleryImagesDir, filename);
-    if (!candidate.startsWith(galleryImagesDir) || !fs.existsSync(candidate)) {
+    const optimizedCandidate = path.join(publicGalleryDir, filename);
+    const fallbackCandidate = path.join(galleryImagesDir, filename);
+    const chosen =
+      optimizedCandidate.startsWith(publicGalleryDir) && fs.existsSync(optimizedCandidate)
+        ? optimizedCandidate
+        : fallbackCandidate.startsWith(galleryImagesDir) && fs.existsSync(fallbackCandidate)
+          ? fallbackCandidate
+          : null;
+    if (!chosen) {
       res.status(404).end();
       return;
     }
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.setHeader('X-Robots-Tag', 'index, follow, max-image-preview:large');
-    res.sendFile(candidate);
+    res.sendFile(chosen);
   });
 
   if (!IS_PRODUCTION) {
@@ -933,9 +947,15 @@ async function createAppServer() {
         immutable: true,
         index: false,
         setHeaders: (res, filePath) => {
+          if (filePath.endsWith('feed.xml')) {
+            res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
+          } else if (filePath.endsWith('.webmanifest')) {
+            res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+          }
           if (
             filePath.endsWith('.xml') ||
             filePath.endsWith('.txt') ||
+            filePath.endsWith('.webmanifest') ||
             filePath.endsWith('ai-summary.json')
           ) {
             res.setHeader('Cache-Control', 'public, max-age=3600');

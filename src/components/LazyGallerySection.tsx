@@ -95,7 +95,11 @@ export const LazyGallerySection: React.FC<LazyGallerySectionProps> = ({
   );
 
   return (
-    <div ref={containerRef} id={shouldRender ? undefined : id} className="w-full">
+    <div
+      ref={containerRef}
+      id={shouldRender ? undefined : id}
+      className="w-full [content-visibility:auto] [contain-intrinsic-size:1px_420px]"
+    >
       {shouldRender ? <Suspense fallback={skeleton}>{children}</Suspense> : skeleton}
     </div>
   );
