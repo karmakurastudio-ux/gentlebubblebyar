@@ -53,6 +53,12 @@ export default defineConfig(() => {
             if (id.includes('firebase') || id.includes('@firebase')) {
               return 'vendor-firebase';
             }
+            if (id.includes('lottie-web')) {
+              return 'vendor-lottie';
+            }
+            if (id.includes('qrcode')) {
+              return 'vendor-qrcode';
+            }
             if (id.includes('motion') || id.includes('framer-motion')) {
               return 'vendor-motion';
             }

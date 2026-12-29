@@ -167,11 +167,11 @@ export const SoapSideEmblems: React.FC<SoapSideEmblemsProps> = memo(({ badges, c
       {secondary && secondaryLabel && !compact && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-2.5 top-2.5 z-30"
+          className="pointer-events-none absolute right-[66px] top-2.5 z-30 max-w-[122px]"
         >
-          <div className="inline-flex items-center gap-1 pl-1.5 pr-2 py-1 rounded-full bg-[var(--surface-card)]/88 backdrop-blur-md border border-white/45 shadow-sm">
+          <div className="inline-flex items-center gap-1 pl-1.5 pr-2 py-1 rounded-full bg-[var(--surface-card)]/90 backdrop-blur-md border border-white/45 shadow-sm max-w-full">
             <BadgeVectorIcon kind={secondary.kind} hex={secondary.accentHex} />
-            <span className="text-[9.5px] font-semibold tracking-wide text-[var(--ink)]/90 whitespace-nowrap">
+            <span className="text-[9.5px] font-semibold tracking-wide text-[var(--ink)]/90 whitespace-nowrap truncate">
               {secondaryLabel}
             </span>
           </div>

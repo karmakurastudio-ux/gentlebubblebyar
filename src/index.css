@@ -14,16 +14,16 @@
 }
 
 :root {
-  --canvas: #FAF6F0;
-  --surface: #F2ECE3;
-  --surface-card: #FFFFFF;
-  --border: rgba(176, 144, 102, 0.22);
-  --ink: #2A211C;
-  --muted: #76695F;
-  --accent: #B5823B;
-  --accent-soft: rgba(181, 130, 59, 0.14);
-  --glaze-top: rgba(255, 255, 255, 0.85);
-  --glaze-shadow: 0 18px 42px -14px rgba(102, 78, 52, 0.15);
+  --canvas: #FAF6EE;
+  --surface: #F3ECE0;
+  --surface-card: #FFFDF8;
+  --border: rgba(154, 128, 92, 0.24);
+  --ink: #2A221C;
+  --muted: #6E6257;
+  --accent: #A97734;
+  --accent-soft: rgba(169, 119, 52, 0.14);
+  --glaze-top: rgba(255, 255, 255, 0.92);
+  --glaze-shadow: 0 18px 40px -14px rgba(84, 65, 44, 0.16);
 }
 
 .dark {
@@ -248,19 +248,31 @@
     0 -1px 1px rgba(42, 33, 28, 0.42);
 }
 
-/* Shiny lifted 3D curved bubbly porcelain relief surface */
+/* Polished subtle 3D porcelain relief surface with crisp inner highlight and gentle hover depth */
 .luxury-3d-card {
-  border-radius: 28px;
-  background-color: var(--surface-card);
+  border-radius: 24px;
+  background-color: color-mix(in srgb, var(--surface-card) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   box-shadow:
-    inset 0 1px 2px var(--glaze-top),
-    0 12px 28px -14px rgba(102, 78, 52, 0.11);
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+    inset 0 1.5px 0 var(--glaze-top),
+    inset 0 -1px 0 rgba(122, 95, 62, 0.08),
+    0 2px 6px rgba(68, 52, 34, 0.06),
+    0 14px 30px -14px rgba(74, 58, 38, 0.16);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
 }
 
 .luxury-3d-card:hover {
   transform: translateY(-2px);
+  box-shadow:
+    inset 0 1.5px 0 var(--glaze-top),
+    inset 0 -1px 0 rgba(122, 95, 62, 0.1),
+    0 4px 10px rgba(68, 52, 34, 0.08),
+    0 20px 38px -14px rgba(74, 58, 38, 0.21);
 }
 
 /* Defer Y-translation exclusively to Framer Motion on sable product cards while expanding porcelain glaze shadow */
@@ -268,8 +280,9 @@
 .luxury-3d-card.sable-motion-card:hover {
   transform: none;
   box-shadow:
-    inset 0 1px 2px var(--glaze-top),
-    0 18px 36px -14px rgba(102, 78, 52, 0.16);
+    inset 0 1.5px 0 var(--glaze-top),
+    0 4px 10px rgba(68, 52, 34, 0.08),
+    0 20px 38px -14px rgba(74, 58, 38, 0.2);
 }
 
 .dark .sable-motion-host .luxury-3d-card:hover,
@@ -281,8 +294,64 @@
 
 .luxury-3d-pill {
   box-shadow:
-    inset 0 1.5px 2px var(--glaze-top),
-    0 6px 18px -6px rgba(96, 74, 52, 0.14);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -1.5px 2px rgba(42, 30, 18, 0.14),
+    0 2px 5px rgba(66, 50, 32, 0.1),
+    0 8px 18px -8px rgba(78, 58, 36, 0.22);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease,
+    opacity 180ms ease;
+}
+
+.luxury-3d-pill:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -1.5px 2px rgba(42, 30, 18, 0.16),
+    0 4px 10px rgba(66, 50, 32, 0.13),
+    0 12px 22px -8px rgba(78, 58, 36, 0.26);
+}
+
+.luxury-3d-pill:active {
+  transform: translateY(0px) scale(0.99);
+}
+
+/* Graceful top-bar jungle bird flight arc settling cleanly beside the logo */
+@keyframes jungleBirdFlightPerch {
+  0% {
+    transform: translate3d(84px, -14px, 0) scale(0.88) rotate(-8deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  20% {
+    transform: translate3d(28px, -8px, 0) scale(0.96) rotate(-4deg);
+  }
+  30% {
+    transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg);
+  }
+  58% {
+    transform: translate3d(0px, -1.5px, 0) scale(1) rotate(2deg);
+  }
+  72% {
+    transform: translate3d(0px, 0px, 0) scale(1) rotate(-1deg);
+  }
+  84% {
+    transform: translate3d(14px, -6px, 0) scale(0.98) rotate(-5deg);
+  }
+  94% {
+    transform: translate3d(2px, -1px, 0) scale(1) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg);
+  }
+}
+
+.jungle-bird-flight-perch {
+  animation: jungleBirdFlightPerch 14s cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
+  will-change: transform;
 }
 
 .botanical-range-slider::-webkit-slider-thumb {
@@ -554,8 +623,22 @@
     animation: none;
     background-position: 25% 50%;
   }
-  .luxury-3d-card:hover {
+  .luxury-3d-card,
+  .luxury-3d-pill {
+    transition: none;
+  }
+  .luxury-3d-card:hover,
+  .luxury-3d-pill:hover,
+  .luxury-3d-pill:active {
     transform: none;
+  }
+  .jungle-bird-flight-perch {
+    animation: none;
+    transform: none;
+  }
+  .jungle-mote {
+    animation: none !important;
+    opacity: 0.45 !important;
   }
   .group:hover .scent-diffusion-aura,
   .group:focus-within .scent-diffusion-aura {
@@ -574,4 +657,20 @@
     animation: none;
     transform: translate3d(0, 0, 0);
   }
+}
+
+@keyframes jungleMoteFloat {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translate3d(0, 0, 0) scale(0.85);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate3d(4px, -10px, 0) scale(1.18);
+  }
+}
+
+.jungle-mote {
+  will-change: transform, opacity;
+  animation: jungleMoteFloat 6.8s ease-in-out infinite;
 }

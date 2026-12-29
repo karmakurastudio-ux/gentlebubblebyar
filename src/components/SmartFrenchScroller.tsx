@@ -379,7 +379,7 @@ export const SmartFrenchScroller: React.FC<SmartFrenchScrollerProps> = ({
       onMouseLeave={() => {
         setIsHovered(false);
       }}
-      className={`fixed right-[max(0.25rem,env(safe-area-inset-right))] sm:right-[max(0.5rem,env(safe-area-inset-right))] top-[64px] sm:top-[72px] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-stretch gap-2 select-none transition-opacity duration-300 ${
+      className={`hidden xl:flex fixed right-[max(0.5rem,env(safe-area-inset-right))] top-[64px] bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 items-stretch gap-2 select-none transition-opacity duration-300 ${
         isVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
     >

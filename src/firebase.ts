@@ -1,10 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import {
-  getAnalytics,
-  isSupported as isAnalyticsSupported,
-  logEvent,
-  type Analytics,
-} from 'firebase/analytics';
+import type { Analytics } from 'firebase/analytics';
 import {
   getAuth,
   getRedirectResult,
@@ -36,16 +31,30 @@ export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 let analyticsInstance: Analytics | null = null;
+let analyticsLogFn: ((analytics: Analytics, eventName: string, params?: Record<string, string | number | boolean>) => void) | null = null;
+
 if (typeof window !== 'undefined' && FIREBASE_MEASUREMENT_ID) {
-  void isAnalyticsSupported()
-    .then((supported) => {
-      if (supported) {
-        analyticsInstance = getAnalytics(app);
-      }
-    })
-    .catch(() => {
-      // Analytics gracefully skipped when browser storage/cookies are disabled
-    });
+  const initAnalyticsDeferred = () => {
+    void import('firebase/analytics')
+      .then(async (mod) => {
+        const supported = await mod.isSupported();
+        if (supported) {
+          analyticsInstance = mod.getAnalytics(app);
+          analyticsLogFn = mod.logEvent;
+        }
+      })
+      .catch(() => {
+        // Analytics gracefully skipped when browser storage/cookies are disabled
+      });
+  };
+  const win = window as Window & {
+    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+  };
+  if (typeof win.requestIdleCallback === 'function') {
+    win.requestIdleCallback(initAnalyticsDeferred, { timeout: 4000 });
+  } else {
+    window.setTimeout(initAnalyticsDeferred, 2500);
+  }
 }
 
 export function getFirebaseAnalytics(): Analytics | null {
@@ -56,9 +65,9 @@ export function trackFirebaseEvent(
   eventName: string,
   params?: Record<string, string | number | boolean>,
 ): void {
-  if (!analyticsInstance) return;
+  if (!analyticsInstance || !analyticsLogFn) return;
   try {
-    logEvent(analyticsInstance, eventName, params);
+    analyticsLogFn(analyticsInstance, eventName, params);
   } catch {
     // Non-blocking telemetry
   }

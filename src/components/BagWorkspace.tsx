@@ -25,6 +25,7 @@ import { useLanguage } from '../data/i18n';
 import { ResilientImage } from './ResilientImage';
 import { RedesignedLogoMotif } from './RedesignedLogoMotif';
 import { MarbleEngravingPreview } from './MarbleEngravingPreview';
+import { PromptPayQrCard } from './PromptPayQrCard';
 
 export interface BagItem {
   cartKey: string;
@@ -125,7 +126,7 @@ export const BagContent: React.FC<BagContentProps> = ({
   const [gpsCoords, setGpsCoords] = useState<string>('');
   const [engravingEnabled, setEngravingEnabled] = useState<boolean>(true);
   const [engravingNote, setEngravingNote] = useState<string>('GENTLEBUBBLE BY AR');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentOption>('Apple Pay');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentOption>('PromptPay QR');
   const [formError, setFormError] = useState<string | null>(null);
   const [isDragHover, setIsDragHover] = useState(false);
   const [receipt, setReceipt] = useState<OrderReceipt | null>(null);
@@ -515,8 +516,10 @@ export const BagContent: React.FC<BagContentProps> = ({
                   <span className="font-semibold text-[var(--ink)]">{receipt.paymentMethod}</span>{' '}
                   {t.bagForCustomer} <span className="font-medium text-[var(--ink)]">{receipt.customerName}</span>
                 </p>
-                <p className="text-[11px] font-mono text-[var(--muted)]">
-                  Ref: {receipt.paymentReference} · {lang === 'th' ? 'บันทึกลงบัญชี & ระบบติดตามพัสดุแล้ว' : 'Saved to Account & Live Order Tracker'}
+                <p className="text-[11px] text-[var(--muted)]">
+                  {lang === 'th'
+                    ? `หมายเลขอ้างอิง ${receipt.paymentReference} · บันทึกไว้ในบัญชี GentleBubble ของคุณแล้ว`
+                    : `Confirmation ${receipt.paymentReference} · Saved to your GentleBubble account`}
                 </p>
                 <p>
                   {t.bagDestination}{' '}
@@ -533,6 +536,27 @@ export const BagContent: React.FC<BagContentProps> = ({
               </div>
             </div>
 
+            <PromptPayQrCard
+              compact
+              amountThb={receipt.totalUsd}
+              accentHex={accentHex}
+              accentTextHex={accentTextHex}
+              orderSummary={{
+                orderNumber: receipt.orderNumber,
+                paymentReference: receipt.paymentReference,
+                customerName: receipt.customerName,
+                shippingAddress: receipt.shippingAddress,
+                engravingNote: receipt.engravingNote,
+                paymentMethod: receipt.paymentMethod,
+                totalThb: receipt.totalUsd,
+                items: receipt.items.map((it) => ({
+                  name: it.name,
+                  quantity: it.quantity,
+                  unitPriceThb: it.priceUsd,
+                })),
+              }}
+            />
+
             <div className="space-y-2.5">
               {receipt.items.map((item) => (
                 <div
@@ -541,7 +565,7 @@ export const BagContent: React.FC<BagContentProps> = ({
                 >
                   <div className="min-w-0">
                     <p className="font-medium text-[var(--ink)] truncate">{item.name}</p>
-                    <p className="text-[var(--muted)] truncate">
+                    <p className="text-[11px] text-[var(--muted)] truncate">
                       {t.bagQty} {item.quantity} · {item.scentName}
                     </p>
                   </div>
@@ -559,7 +583,7 @@ export const BagContent: React.FC<BagContentProps> = ({
             <button
               type="button"
               onClick={handleResetOrder}
-              className="w-full py-2.5 px-4 rounded-lg text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer"
+              className="luxury-3d-pill w-full py-2.5 px-4 rounded-full text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer"
               style={{ backgroundColor: accentHex, color: accentTextHex }}
             >
               {t.bagStartAnother}
@@ -850,19 +874,52 @@ export const BagContent: React.FC<BagContentProps> = ({
               />
             </div>
 
-            {/* Express Apple Pay */}
-            <div className="space-y-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setPaymentMethod('Apple Pay');
-                  finalizeOrder('Apple Pay');
-                }}
-                className="w-full h-11 px-4 rounded-xl bg-black border border-white/25 text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-neutral-900 transition-colors cursor-pointer shadow-md"
-              >
-                <span className="text-base leading-none"> Pay</span>
-                <span className="text-[11px] font-medium text-white/75">· {formatThb(totalUsd)}</span>
-              </button>
+            {/* Payment Method Selector — PromptPay QR First */}
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-3 gap-1.5">
+                {(['PromptPay QR', 'Credit Card', 'Apple Pay'] as const).map((method) => {
+                  const selected = paymentMethod === method;
+                  return (
+                    <button
+                      key={method}
+                      type="button"
+                      data-testid={`payment-method-${method.toLowerCase().replace(/\s+/g, '-')}`}
+                      onClick={() => setPaymentMethod(method)}
+                      className="px-2 py-2 rounded-xl text-[11px] font-semibold border transition-colors cursor-pointer truncate"
+                      style={{
+                        borderColor: selected ? accentHex : 'var(--border)',
+                        backgroundColor: selected ? accentHex : 'var(--surface)',
+                        color: selected ? accentTextHex : 'var(--ink)',
+                      }}
+                    >
+                      {method === 'Apple Pay' ? ' Pay' : method}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {paymentMethod === 'PromptPay QR' && (
+                <PromptPayQrCard
+                  compact
+                  amountThb={totalUsd}
+                  accentHex={accentHex}
+                  accentTextHex={accentTextHex}
+                />
+              )}
+
+              {paymentMethod === 'Apple Pay' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaymentMethod('Apple Pay');
+                    finalizeOrder('Apple Pay');
+                  }}
+                  className="w-full h-11 px-4 rounded-xl bg-black border border-white/25 text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-neutral-900 transition-colors cursor-pointer shadow-md"
+                >
+                  <span className="text-base leading-none"> Pay</span>
+                  <span className="text-[11px] font-medium text-white/75">· {formatThb(totalUsd)}</span>
+                </button>
+              )}
 
               <p className="text-[11px] text-center text-[var(--muted)] flex items-center justify-center gap-1">
                 <Lock className="w-3 h-3" />
@@ -895,31 +952,10 @@ export const BagContent: React.FC<BagContentProps> = ({
                   type="email"
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
-                  placeholder="you@gentlebubble.com"
+                  placeholder="you@gentlebubblebyar.com"
                   className="w-full px-3 py-2 text-xs rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
                 />
               </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-1.5">
-              {(['Apple Pay', 'Credit Card', 'PromptPay QR'] as const).map((method) => {
-                const selected = paymentMethod === method;
-                return (
-                  <button
-                    key={method}
-                    type="button"
-                    onClick={() => setPaymentMethod(method)}
-                    className="px-2 py-2 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer truncate"
-                    style={{
-                      borderColor: selected ? accentHex : 'var(--border)',
-                      backgroundColor: selected ? accentHex : 'var(--surface)',
-                      color: selected ? accentTextHex : 'var(--ink)',
-                    }}
-                  >
-                    {method === 'Apple Pay' ? ' Pay' : method}
-                  </button>
-                );
-              })}
             </div>
 
             {formError && (
@@ -930,10 +966,15 @@ export const BagContent: React.FC<BagContentProps> = ({
 
             <button
               type="submit"
-              className="w-full py-3 px-4 rounded-lg text-sm font-semibold transition-opacity hover:opacity-90 cursor-pointer tabular-figures"
+              data-testid="bag-complete-order-btn"
+              className="luxury-3d-pill w-full py-3 px-4 rounded-full text-sm font-semibold transition-opacity hover:opacity-90 cursor-pointer tabular-figures"
               style={{ backgroundColor: accentHex, color: accentTextHex }}
             >
-              {t.bagCompleteOrder} ({paymentMethod}) · {formatThb(totalUsd)}
+              {paymentMethod === 'PromptPay QR'
+                ? lang === 'th'
+                  ? `ยืนยันคำสั่งซื้อและรับคิวอาร์โค้ด · ${formatThb(totalUsd)}`
+                  : `Confirm Order & PromptPay Slip · ${formatThb(totalUsd)}`
+                : `${t.bagCompleteOrder} (${paymentMethod}) · ${formatThb(totalUsd)}`}
             </button>
           </form>
         ) : (

@@ -602,6 +602,10 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                             <img
                               src={candle.imageUrl}
                               alt={candleName}
+                              width={48}
+                              height={48}
+                              loading="lazy"
+                              decoding="async"
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                             />
                             <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/70 text-[8px] text-white font-bold">
@@ -990,16 +994,16 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
   return (
     <>
       <div
-        className="w-full space-y-3"
+        className="w-full space-y-2.5"
         role="region"
         aria-label={t.top3SoldCarouselLabel}
         data-testid="hero-top-seller-grid"
       >
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-card)]/94 backdrop-blur-md px-3.5 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="luxury-3d-card rounded-2xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
             <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: accentHex }} />
             <span
-              className="text-[11px] font-bold tracking-[0.14em] uppercase"
+              className="text-[11px] font-bold tracking-[0.13em] uppercase"
               style={{ color: accentHex }}
             >
               {t.top3SoldCarouselLabel}
@@ -1026,16 +1030,17 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                 accentTextHex={accentTextHex}
               />
             </div>
-            <span className="text-[11px] text-[var(--muted)] hidden xl:inline">
-              {lang === 'th'
-                ? 'ซื้อด่วนได้ทันที หรือเลือกเปรียบเทียบเคียงข้าง'
-                : 'Instant Quick Buy or select items to compare side-by-side'}
-            </span>
+            <a
+              href="#formula-finder"
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--ink)]/35 text-[11px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
+            >
+              <span>{lang === 'th' ? 'ค้นหา 60+ สูตร' : 'Find 60+ Formulas'}</span>
+            </a>
           </div>
         </div>
 
-        {/* Always show all 3 Top Bestsellers cleanly across tablet & desktop */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 2xl:gap-7 items-stretch">
+        {/* Always show all 3 Top Bestsellers cleanly above the fold on desktop & laptop */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 lg:gap-4 2xl:gap-6 items-stretch">
           {topThreeCards.map((item) => {
             const isCardWishlisted = wishlistIds.includes(item.id);
             const isCardReserved = quickReservedId === item.id;
@@ -1044,11 +1049,12 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
               <motion.article
                 key={item.id}
                 data-testid="hero-top-seller-card"
+                aria-label={`${item.name} — ${formatThb(item.price)}`}
                 itemScope
                 itemType="https://schema.org/Product"
-                initial={{ opacity: 0, y: 8 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, delay: (item.rank - 1) * 0.05 }}
+                transition={{ duration: 0.2 }}
                 className="luxury-3d-card overflow-hidden flex flex-col justify-between bg-[var(--surface-card)]/95"
               >
                 <meta itemProp="brand" content="GentleBubble by AR" />
@@ -1059,29 +1065,38 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                   <link itemProp="availability" href="https://schema.org/InStock" />
                 </span>
                 <div>
-                  <figure
-                    onClick={() => setQuickViewItemId(item.id)}
-                    className="relative aspect-square w-full overflow-hidden bg-[var(--surface)] cursor-pointer group"
-                  >
+                  <figure className="relative aspect-[4/3] lg:aspect-[5/4] max-h-[268px] xl:max-h-[300px] w-full overflow-hidden bg-[var(--surface)] group">
                     <ResilientImage
                       src={item.imageUrl}
                       alt={item.imageAlt}
                       title={`${item.name} — GentleBubble by AR Bangkok`}
+                      width={480}
+                      height={384}
                       fallbackTitle={item.name}
                       fallbackGradient={item.fallbackGradient}
                       priority={item.rank === 1}
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+                      eager={item.rank <= 3}
+                      hoverZoom
+                      className="w-full h-full object-cover"
                     />
                     <figcaption className="sr-only">
                       {item.name} — {item.activePercentText}. {item.subtitle}. {item.craftDetail}.
                     </figcaption>
+
+                    {/* Semantic full-media button for Agentic Browsing & keyboard access (sibling to 4K button) */}
+                    <button
+                      type="button"
+                      onClick={() => setQuickViewItemId(item.id)}
+                      aria-label={`${t.quickViewBtn}: ${item.name}`}
+                      className="absolute inset-0 z-[25] bg-transparent cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-white"
+                    />
+
                     <SoapSideEmblems badges={item.badges} />
 
                     {onZoomImage && (
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
+                        onClick={() => {
                           onZoomImage({
                             src: item.imageUrl,
                             alt: item.imageAlt,
@@ -1093,7 +1108,7 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                         aria-label={`${t.zoom4kLabel} ${item.name}`}
                         className="absolute top-2.5 right-2.5 z-30 px-2 h-7 rounded-full bg-black/65 hover:bg-black/85 text-white text-[10px] font-bold inline-flex items-center gap-1 border border-white/25 backdrop-blur-sm transition-colors cursor-pointer"
                       >
-                        <ZoomIn className="w-3 h-3" />
+                        <ZoomIn className="w-3 h-3" aria-hidden="true" />
                         <span>4K</span>
                       </button>
                     )}
@@ -1103,7 +1118,7 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/82 via-black/38 to-transparent z-20"
                     />
-                    <div className="absolute inset-x-0 bottom-0 z-30 p-3 text-white space-y-1">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 p-3 text-white space-y-1">
                       <div className="flex items-center justify-between gap-2">
                         <span
                           className="px-2 py-0.5 rounded-full text-[9.5px] font-bold tracking-wider uppercase shadow-sm"
@@ -1119,12 +1134,12 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                           {formatThb(item.price)}
                         </span>
                       </div>
-                      <p
+                      <h2
                         itemProp="name"
                         className="font-serif text-base font-bold leading-tight text-white truncate drop-shadow-sm"
                       >
                         {item.name}
-                      </p>
+                      </h2>
                       <p
                         itemProp="description"
                         className="text-[10.5px] font-semibold text-amber-200 truncate tabular-figures"
@@ -1137,16 +1152,18 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                   </figure>
                 </div>
 
-                {/* Card Footer: Quick View + Compare toggle + Instant Quick Buy */}
-                <div className="px-3 pb-3 pt-2.5 border-t border-[var(--border)] bg-[var(--surface)]/45 space-y-2">
+                {/* Card Footer: Compact Quick View + Compare + Instant Quick Buy */}
+                <div className="px-2.5 pb-2.5 pt-2 border-t border-[var(--border)] bg-[var(--surface)]/55 space-y-1.5">
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => onToggleWishlist(item.id)}
-                      aria-label={isCardWishlisted ? t.favRemove : t.favAdd}
-                      className="w-8 h-8 rounded-full border border-[var(--border)] bg-[var(--surface-card)] text-[var(--ink)] flex items-center justify-center hover:border-[var(--ink)]/30 transition-colors cursor-pointer shrink-0"
+                      aria-pressed={isCardWishlisted}
+                      aria-label={`${isCardWishlisted ? t.favRemove : t.favAdd}: ${item.name}`}
+                      className="w-7 h-7 rounded-full border border-[var(--border)] bg-[var(--surface-card)] text-[var(--ink)] flex items-center justify-center hover:border-[var(--ink)]/30 transition-colors cursor-pointer shrink-0"
                     >
                       <Heart
+                        aria-hidden="true"
                         className={`w-3.5 h-3.5 ${
                           isCardWishlisted ? 'fill-rose-500 text-rose-500' : 'text-[var(--ink)]'
                         }`}
@@ -1156,9 +1173,10 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                     <button
                       type="button"
                       onClick={() => setQuickViewItemId(item.id)}
+                      aria-label={`${t.quickViewBtn} ${item.name}`}
                       className="flex-1 min-w-0 px-2 h-8 rounded-full border border-[var(--border)] bg-[var(--surface-card)] text-[var(--ink)] text-[11px] font-semibold inline-flex items-center justify-center gap-1 hover:border-[var(--ink)]/35 transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <Eye className="w-3 h-3 shrink-0" style={{ color: accentHex }} />
+                      <Eye className="w-3 h-3 shrink-0" aria-hidden="true" style={{ color: accentHex }} />
                       <span className="truncate">{t.quickViewBtn}</span>
                     </button>
 
@@ -1166,6 +1184,7 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                       type="button"
                       onClick={() => toggleCompareItem(item.id)}
                       aria-pressed={isComparing}
+                      aria-label={`${isComparing ? t.comparingBtn : t.compareBtn} ${item.name}`}
                       data-testid={`compare-toggle-${item.id}`}
                       className="flex-1 min-w-0 px-2 h-8 rounded-full border text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                       style={
@@ -1183,9 +1202,9 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                       }
                     >
                       {isComparing ? (
-                        <Check className="w-3 h-3 shrink-0" style={{ color: accentHex }} />
+                        <Check className="w-3 h-3 shrink-0" aria-hidden="true" style={{ color: accentHex }} />
                       ) : (
-                        <Scale className="w-3 h-3 shrink-0" style={{ color: accentHex }} />
+                        <Scale className="w-3 h-3 shrink-0" aria-hidden="true" style={{ color: accentHex }} />
                       )}
                       <span className="truncate">
                         {isComparing ? t.comparingBtn : t.compareBtn}
@@ -1201,6 +1220,7 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                       <button
                         type="button"
                         data-testid={`tap-reveal-price-${item.id}`}
+                        aria-label={`${t.priceRevealTapLabel} ${item.name}`}
                         onClick={() =>
                           setRevealedMobilePriceIds((prev) => ({
                             ...prev,
@@ -1219,18 +1239,19 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                   <button
                     type="button"
                     onClick={item.onReserveItem}
+                    aria-label={`${t.quickBuyBtn} ${item.name} — ${formatThb(item.price)}`}
                     data-testid={`quick-buy-${item.id}`}
-                    className="luxury-3d-pill w-full px-3 h-9 rounded-full text-[11.5px] font-semibold transition-opacity hover:opacity-90 cursor-pointer whitespace-nowrap tabular-figures inline-flex items-center justify-center gap-1.5"
+                    className="luxury-3d-pill w-full px-3 h-8 rounded-full text-[11px] font-semibold transition-opacity hover:opacity-90 cursor-pointer whitespace-nowrap tabular-figures inline-flex items-center justify-center gap-1.5"
                     style={{ backgroundColor: accentHex, color: accentTextHex }}
                   >
                     {isCardReserved ? (
                       <>
-                        <Check className="w-3.5 h-3.5 shrink-0" />
+                        <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{t.quickAddedToast}</span>
                       </>
                     ) : (
                       <>
-                        <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+                        <ShoppingBag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>
                           {activeMobilePriceMode === 'toggled' ? (
                             <>
@@ -1281,6 +1302,10 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                     <img
                       src={item.imageUrl}
                       alt=""
+                      width={20}
+                      height={20}
+                      loading="lazy"
+                      decoding="async"
                       className="w-5 h-5 rounded-full object-cover shrink-0"
                     />
                     <span className="text-[11px] font-medium text-[var(--ink)] truncate">

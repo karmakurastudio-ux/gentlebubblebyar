@@ -37,6 +37,8 @@ export interface LocalAccountProfile {
   accountId: string;
   email: string;
   displayName: string;
+  avatarId?: string;
+  dateOfBirth?: string;
   defaultAddress?: string;
   gpsLabel?: string;
   linkedGoogleUid?: string;
@@ -592,6 +594,8 @@ export function upsertLocalAccount(
   input: {
     email: string;
     displayName?: string;
+    avatarId?: string;
+    dateOfBirth?: string;
     defaultAddress?: string;
     gpsLabel?: string;
     linkedGoogleUid?: string;
@@ -604,10 +608,17 @@ export function upsertLocalAccount(
   const prev = accounts.find((a) => a.accountId === accountId || a.email === email);
   const now = Date.now();
 
+  const resolvedAvatarId =
+    input.avatarId !== undefined ? input.avatarId.trim() : prev?.avatarId;
+  const resolvedDob =
+    input.dateOfBirth !== undefined ? input.dateOfBirth.trim() : prev?.dateOfBirth;
+
   const nextAccount: LocalAccountProfile = {
     accountId: prev?.accountId || accountId,
     email,
     displayName: (input.displayName?.trim() || prev?.displayName || email.split('@')[0]).slice(0, 115),
+    ...(resolvedAvatarId ? { avatarId: resolvedAvatarId.slice(0, 60) } : {}),
+    ...(resolvedDob ? { dateOfBirth: resolvedDob.slice(0, 16) } : {}),
     ...(input.defaultAddress?.trim()
       ? { defaultAddress: input.defaultAddress.trim().slice(0, 295) }
       : prev?.defaultAddress
@@ -637,6 +648,29 @@ export function upsertLocalAccount(
     }
   }
   return nextAccount;
+}
+
+export function deleteLocalAccount(accountId: string, email?: string | null): void {
+  const normEmail = email?.trim().toLowerCase();
+  const remaining = loadLocalAccountsDatabase().filter(
+    (acct) => acct.accountId !== accountId && (!normEmail || acct.email.toLowerCase() !== normEmail),
+  );
+  saveLocalAccountsDatabase(remaining);
+  clearLocalAccountHistory(accountId);
+  const remainingOrders = loadLocalAtelierOrders().filter(
+    (ord) =>
+      ord.accountId !== accountId &&
+      (!normEmail || ord.customerEmail.trim().toLowerCase() !== normEmail),
+  );
+  saveLocalAtelierOrders(remainingOrders);
+  try {
+    const activeId = window.localStorage.getItem(LOCAL_ACTIVE_ACCOUNT_ID_KEY);
+    if (activeId === accountId || remaining.length === 0) {
+      window.localStorage.removeItem(LOCAL_ACTIVE_ACCOUNT_ID_KEY);
+    }
+  } catch {
+    // Ignore storage constraints
+  }
 }
 
 export function syncGoogleUserToLocalAccount(

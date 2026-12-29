@@ -2,8 +2,10 @@ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   ArrowDownRight,
+  ChevronDown,
   Feather,
   FlaskConical,
+  Gift,
   History,
   Layers,
   LogIn,
@@ -11,6 +13,8 @@ import {
   ScrollText,
   ShoppingBag,
   Sparkles,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   DREAM_PRESETS,
@@ -43,25 +47,60 @@ import {
   VaultPairedFormulation,
 } from './data/memberVaultCatalog';
 import { useLanguage } from './data/i18n';
-import { harpEngine, MusicTuneStyle } from './utils/harpAudio';
+import type { MusicTuneStyle } from './utils/harpAudio';
 import { ResilientImage } from './components/ResilientImage';
 import { StarfallNightAtmosphere } from './components/StarfallNightAtmosphere';
 import { SettingsGearMenu } from './components/SettingsGearMenu';
 import { CategoryHoverPreview } from './components/CategoryHoverPreview';
 import { RedesignedLogoMotif } from './components/RedesignedLogoMotif';
 import { BrandWordmark } from './components/BrandWordmark';
-import { FloatingSoapBubblesOverlay } from './components/FloatingSoapBubblesOverlay';
 import { HeroTopSellerCarousel } from './components/HeroTopSellerCarousel';
-import { MobileKitSwipeOverlay } from './components/MobileKitSwipeOverlay';
 import type { MobilePriceDisplayMode } from './components/MobilePriceSwitch';
 import type { ResolvedMobileRitualKit } from './data/mobileKitCatalog';
 import type { BagItem, OrderReceipt } from './components/BagWorkspace';
-import { MailingListBanner } from './components/MailingListBanner';
 import { CookieAdBanner } from './components/CookieAdBanner';
-import { SmartFrenchScroller } from './components/SmartFrenchScroller';
 import { LazyGallerySection, triggerRevealSection } from './components/LazyGallerySection';
-import { ImageZoomModal, type ZoomableImageTarget } from './components/ImageZoomModal';
+import type { ZoomableImageTarget } from './components/ImageZoomModal';
 import { SeoHeadSync } from './components/SeoHeadSync';
+import { JungleBirdLottie } from './components/JungleBirdLottie';
+
+const loadHarpEngine = () => import('./utils/harpAudio').then((m) => m.harpEngine);
+
+const FloatingSoapBubblesOverlay = lazy(() =>
+  import('./components/FloatingSoapBubblesOverlay').then((m) => ({
+    default: m.FloatingSoapBubblesOverlay,
+  })),
+);
+const SmartFrenchScroller = lazy(() =>
+  import('./components/SmartFrenchScroller').then((m) => ({
+    default: m.SmartFrenchScroller,
+  })),
+);
+const MailingListBanner = lazy(() =>
+  import('./components/MailingListBanner').then((m) => ({
+    default: m.MailingListBanner,
+  })),
+);
+const MobileKitSwipeOverlay = lazy(() =>
+  import('./components/MobileKitSwipeOverlay').then((m) => ({
+    default: m.MobileKitSwipeOverlay,
+  })),
+);
+const ImageZoomModal = lazy(() =>
+  import('./components/ImageZoomModal').then((m) => ({
+    default: m.ImageZoomModal,
+  })),
+);
+const CatalogDiscoveryBar = lazy(() =>
+  import('./components/CatalogDiscoveryBar').then((m) => ({
+    default: m.CatalogDiscoveryBar,
+  })),
+);
+const MarbleChestBuilderSection = lazy(() =>
+  import('./components/MarbleChestBuilderSection').then((m) => ({
+    default: m.MarbleChestBuilderSection,
+  })),
+);
 
 const TopTenDuosSection = lazy(() =>
   import('./components/TopTenDuosSection').then((m) => ({ default: m.TopTenDuosSection })),
@@ -135,6 +174,7 @@ import {
   clearLocalAccountHistory,
   clearUserHistory,
   CookiePreferences,
+  deleteLocalAccount,
   fetchLiveOrderTracking,
   getActiveLocalAccount,
   getOrdersForAccount,
@@ -237,6 +277,10 @@ export default function App() {
   const [activeLineFilter, setActiveLineFilter] = useState<'parallel' | SoapLineKey>('parallel');
   const [musicStyle, setMusicStyle] = useState<MusicTuneStyle>('off');
   const [isAmbienceOn, setIsAmbienceOn] = useState<boolean>(false);
+  const [isJungleAudioOn, setIsJungleAudioOn] = useState<boolean>(false);
+  const jungleAudioUserToggledRef = React.useRef<boolean>(false);
+  const [isArtErasOpen, setIsArtErasOpen] = useState<boolean>(false);
+  const artErasMenuRef = React.useRef<HTMLDivElement | null>(null);
 
   const [podiumSoapId, setPodiumSoapId] = useState<string | null>(null);
   const [activeBombNutritionId, setActiveBombNutritionId] = useState<string | null>(null);
@@ -332,9 +376,12 @@ export default function App() {
   }, [activePreset, isTwilight]);
 
   useEffect(() => {
-    harpEngine.setScale(activePreset.harpScale);
-    harpEngine.setSeasonAtmosphere(activePreset.seasonAudioKey);
-  }, [activePreset.harpScale, activePreset.seasonAudioKey]);
+    if (musicStyle === 'off' && !isAmbienceOn) return;
+    void loadHarpEngine().then((engine) => {
+      engine.setScale(activePreset.harpScale);
+      engine.setSeasonAtmosphere(activePreset.seasonAudioKey);
+    });
+  }, [activePreset.harpScale, activePreset.seasonAudioKey, isAmbienceOn, musicStyle]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -372,27 +419,96 @@ export default function App() {
   }, [catalogMode, isTvMode]);
 
   useEffect(() => {
-    void testFirestoreConnection();
-    void completeGoogleRedirectSignIn().catch((err) => {
-      if (err instanceof Error && err.message) {
-        setAuthError(err.message);
-      }
-    });
-    const unsubscribeSold = subscribeGlobalSoldCounter(setTotalSoldCount);
+    let cancelled = false;
+    let unsubscribeSold: (() => void) | null = null;
     const unsubscribeAuth = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
       if (nextUser) setAuthError(null);
     });
+
+    const runIdleCloudInit = () => {
+      if (cancelled) return;
+      void testFirestoreConnection();
+      void completeGoogleRedirectSignIn().catch((err) => {
+        if (err instanceof Error && err.message) {
+          setAuthError(err.message);
+        }
+      });
+      unsubscribeSold = subscribeGlobalSoldCounter(setTotalSoldCount);
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
+    let timerId: number | null = null;
+    if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(runIdleCloudInit, { timeout: 1400 });
+    } else {
+      timerId = window.setTimeout(runIdleCloudInit, 650);
+    }
+
     return () => {
-      unsubscribeSold();
+      cancelled = true;
+      if (idleId !== null && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+      }
+      unsubscribeSold?.();
       unsubscribeAuth();
       if (hoverClearTimerRef.current !== null) {
         window.clearTimeout(hoverClearTimerRef.current);
       }
-      harpEngine.stop();
-      harpEngine.stopAtmosphere();
+      void loadHarpEngine().then((engine) => {
+        engine.stop();
+        engine.stopAtmosphere();
+        engine.stopJungleSanctuary();
+      });
     };
   }, []);
+
+  // Safe first-interaction autoplay for the 20% volume waterfall, chime & bird sanctuary layer
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleFirstInteraction = (ev: Event) => {
+      if (jungleAudioUserToggledRef.current) return;
+      const target = ev.target as HTMLElement | null;
+      if (target?.closest('[data-testid="ambient-audio-toggle"]')) {
+        return;
+      }
+      jungleAudioUserToggledRef.current = true;
+      setIsJungleAudioOn(true);
+      void loadHarpEngine().then((engine) => engine.startJungleSanctuary(0.2));
+    };
+    window.addEventListener('pointerdown', handleFirstInteraction, { once: true, passive: true });
+    window.addEventListener('keydown', handleFirstInteraction, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
+    };
+  }, []);
+
+  // Close Art Eras dropdown on click outside or Escape
+  useEffect(() => {
+    if (!isArtErasOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (artErasMenuRef.current && !artErasMenuRef.current.contains(e.target as Node)) {
+        setIsArtErasOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsArtErasOpen(false);
+    };
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isArtErasOpen]);
 
   const refreshLocalAccountState = useCallback(
     (overrideAccount?: LocalAccountProfile | null, overrideUser?: User | null) => {
@@ -484,27 +600,44 @@ export default function App() {
       const nextStyle =
         nextPreset.recommendedMusic === 'off' ? 'kalimba' : nextPreset.recommendedMusic;
       setMusicStyle(nextStyle);
-      harpEngine.start(nextPreset.harpScale, nextStyle);
+      void loadHarpEngine().then((engine) => engine.start(nextPreset.harpScale, nextStyle));
     }
   };
 
   const handleChangeMusicStyle = (next: MusicTuneStyle) => {
     setMusicStyle(next);
-    if (next === 'off') {
-      harpEngine.stop();
-    } else {
-      harpEngine.start(activePreset.harpScale, next);
-    }
+    void loadHarpEngine().then((engine) => {
+      if (next === 'off') {
+        engine.stop();
+      } else {
+        engine.start(activePreset.harpScale, next);
+      }
+    });
   };
 
   const handleToggleAmbience = () => {
-    if (isAmbienceOn) {
-      harpEngine.stopAtmosphere();
-      setIsAmbienceOn(false);
-    } else {
-      harpEngine.startAtmosphere(activePreset.seasonAudioKey);
-      setIsAmbienceOn(true);
-    }
+    const next = !isAmbienceOn;
+    setIsAmbienceOn(next);
+    void loadHarpEngine().then((engine) => {
+      if (next) {
+        engine.startAtmosphere(activePreset.seasonAudioKey);
+      } else {
+        engine.stopAtmosphere();
+      }
+    });
+  };
+
+  const handleToggleJungleAudio = () => {
+    jungleAudioUserToggledRef.current = true;
+    const next = !isJungleAudioOn;
+    setIsJungleAudioOn(next);
+    void loadHarpEngine().then((engine) => {
+      if (next) {
+        engine.startJungleSanctuary(0.2);
+      } else {
+        engine.stopJungleSanctuary();
+      }
+    });
   };
 
   const heroSpotlightSoap =
@@ -823,8 +956,21 @@ export default function App() {
   }, [activeLocalAccount, user]);
 
   const handleConnectLocalAccount = useCallback(
-    (displayName: string, email: string) => {
-      const connected = upsertLocalAccount({ email, displayName }, true);
+    (
+      displayName: string,
+      email: string,
+      extra?: { avatarId?: string; dateOfBirth?: string; defaultAddress?: string },
+    ) => {
+      const connected = upsertLocalAccount(
+        {
+          email,
+          displayName,
+          avatarId: extra?.avatarId,
+          dateOfBirth: extra?.dateOfBirth,
+          defaultAddress: extra?.defaultAddress,
+        },
+        true,
+      );
       refreshLocalAccountState(connected);
     },
     [refreshLocalAccountState],
@@ -842,6 +988,28 @@ export default function App() {
     signOutLocalAccount();
     refreshLocalAccountState(null);
   }, [refreshLocalAccountState]);
+
+  const handleDeleteAccount = useCallback(async () => {
+    if (activeLocalAccount) {
+      deleteLocalAccount(activeLocalAccount.accountId, activeLocalAccount.email);
+    }
+    if (user) {
+      try {
+        await clearUserHistory(user.uid);
+      } catch {
+        // Ignore Firestore cleanup error if offline
+      }
+      try {
+        await signOutAccount();
+      } catch {
+        // Ignore sign-out errors
+      }
+    }
+    setLocalHistory([]);
+    setLocalOrders([]);
+    refreshLocalAccountState(null, null);
+    setIsAccountModalOpen(false);
+  }, [activeLocalAccount, refreshLocalAccountState, user]);
 
   const mergedHistory = useMemo(() => {
     const byId = new Map<string, SavedHistoryItem>();
@@ -1321,6 +1489,24 @@ export default function App() {
     ],
   );
 
+  const handleAddCustomBundleToBag = useCallback(
+    (bundleItem: BagItem) => {
+      setBagItems((prev) => {
+        const existing = prev.find((item) => item.cartKey === bundleItem.cartKey);
+        if (existing) {
+          return prev.map((item) =>
+            item.cartKey === bundleItem.cartKey
+              ? { ...item, quantity: item.quantity + bundleItem.quantity }
+              : item,
+          );
+        }
+        return [...prev, bundleItem];
+      });
+      highlightRecentItem(bundleItem.cartKey);
+    },
+    [highlightRecentItem],
+  );
+
   const handleUpdateBagQuantity = (cartKey: string, delta: number) => {
     setBagItems((prev) =>
       prev
@@ -1339,27 +1525,39 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <SeoHeadSync catalogMode={catalogMode} lang={lang} />
       <div className="relative min-h-screen overflow-x-clip flex flex-col bg-transparent text-[var(--ink)] transition-colors duration-300">
-        {/* Global Ambient Sky Layer + Per-Tab Floral Wallpapers + Gentle Sable Bubbles */}
-        <StarfallNightAtmosphere preset={activePreset} catalogMode={catalogMode} />
-        <FloatingSoapBubblesOverlay />
+        {/* Keyboard & Agentic Browsing Skip Link */}
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[var(--surface-card)] focus:text-[var(--ink)] focus:border focus:border-[var(--border)] focus:shadow-lg focus:text-xs focus:font-semibold"
+        >
+          {lang === 'th' ? 'ข้ามไปยังเนื้อหาหลัก' : 'Skip to main content'}
+        </a>
 
-        {/* Clean 3-Zone Sticky Header (un-pins on ultra-short landscape phones to preserve viewport height) */}
-        <header className="atelier-sticky-header z-40 border-b border-[var(--border)] bg-[var(--canvas)]/88 backdrop-blur-md transition-colors duration-300">
-          <div className="atelier-container h-13 sm:h-16 flex items-center justify-between gap-2 sm:gap-6 lg:gap-8">
+        {/* Lightweight GPU-Composited Jungle Backdrop + Deferred Decorative Bubbles */}
+        <StarfallNightAtmosphere preset={activePreset} catalogMode={catalogMode} />
+        <Suspense fallback={null}>
+          <FloatingSoapBubblesOverlay />
+        </Suspense>
+
+        {/* Compact Fixed-Height Sticky Header (52px reserved height -> zero CLS) */}
+        <header className="atelier-sticky-header z-40 h-[52px] min-h-[52px] border-b border-[var(--border)] bg-[var(--canvas)]/92 backdrop-blur-md transition-colors duration-300">
+          <div className="atelier-container h-[52px] flex items-center justify-between gap-2 sm:gap-5 lg:gap-6">
             <a
               href="#hero"
-              className="inline-flex items-center gap-1.5 sm:gap-2.5 text-[var(--ink)] whitespace-nowrap shrink-0 min-w-0"
+              aria-label="GentleBubble by AR — Home"
+              className="inline-flex items-center gap-1.5 sm:gap-2 text-[var(--ink)] whitespace-nowrap shrink-0 min-w-0"
             >
-              <RedesignedLogoMotif variant="original-3d" size={32} className="shrink-0 sm:scale-110" />
+              <RedesignedLogoMotif variant="original-3d" size={28} className="shrink-0 sm:scale-105" />
               <BrandWordmark
-                className="text-base sm:text-xl lg:text-2xl font-medium text-[var(--ink)] truncate"
+                className="text-sm sm:text-lg lg:text-xl font-medium text-[var(--ink)] truncate"
                 accentHex={accentHex}
               />
+              <JungleBirdLottie />
             </a>
 
             <nav
               aria-label="Primary sections"
-              className={`hidden lg:flex items-center lg:gap-7 xl:gap-9 text-sm font-medium text-[var(--muted)] transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${isLangTransitioning ? 'opacity-20' : 'opacity-100'}`}
+              className={`hidden lg:flex items-center lg:gap-5 xl:gap-7 text-xs font-medium text-[var(--muted)] transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${isLangTransitioning ? 'opacity-20' : 'opacity-100'}`}
             >
               <a
                 href="#collection"
@@ -1367,6 +1565,13 @@ export default function App() {
                 className="hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0"
               >
                 {lang === 'th' ? 'คอลเลกชัน' : 'Collections'}
+              </a>
+              <a
+                href="#marble-builder"
+                className="hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1"
+              >
+                <Gift className="w-3.5 h-3.5" style={{ color: accentHex }} />
+                <span>{lang === 'th' ? 'จัดเซตหีบ 4 ชิ้น' : '4-Piece Builder'}</span>
               </a>
               <a
                 href="#gifting"
@@ -1391,10 +1596,53 @@ export default function App() {
               </a>
             </nav>
 
-            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-              {/* Saved History / Local Accounts / Google Account Sign-In Trigger */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {/* Visible Jungle Waterfall, Chime & Bird Audio Toggle (20% default volume) */}
               <button
                 type="button"
+                data-testid="ambient-audio-toggle"
+                onClick={handleToggleJungleAudio}
+                aria-pressed={isJungleAudioOn}
+                aria-label={
+                  isJungleAudioOn
+                    ? lang === 'th'
+                      ? 'ปิดเสียงธรรมชาติป่าและน้ำตก (20%)'
+                      : 'Mute jungle waterfall and bird ambience'
+                    : lang === 'th'
+                      ? 'เปิดเสียงน้ำตก กระดิ่ง และนกป่า (20%)'
+                      : 'Unmute jungle waterfall, chime and bird ambience (20%)'
+                }
+                title={
+                  isJungleAudioOn
+                    ? lang === 'th'
+                      ? 'เสียงธรรมชาติเปิดอยู่ (20%) · แตะเพื่อปิด'
+                      : 'Jungle ambience on (20%) · Click to mute'
+                    : lang === 'th'
+                      ? 'เสียงธรรมชาติปิดอยู่ · แตะเพื่อเปิด (20%)'
+                      : 'Jungle ambience muted · Click to listen (20%)'
+                }
+                className="luxury-3d-pill h-8 px-2 sm:px-2.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] hover:border-[var(--ink)]/30 text-[11px] font-semibold text-[var(--ink)] transition-colors cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+              >
+                {isJungleAudioOn ? (
+                  <Volume2 className="w-3.5 h-3.5 shrink-0" style={{ color: accentHex }} />
+                ) : (
+                  <VolumeX className="w-3.5 h-3.5 shrink-0 text-[var(--muted)]" />
+                )}
+                <span className="hidden md:inline">
+                  {isJungleAudioOn
+                    ? lang === 'th'
+                      ? 'เสียงป่า 20%'
+                      : 'Sound 20%'
+                    : lang === 'th'
+                      ? 'ปิดเสียง'
+                      : 'Muted'}
+                </span>
+              </button>
+
+              {/* Member Profile & Saved History Trigger */}
+              <button
+                type="button"
+                data-testid="header-account-btn"
                 onClick={() => {
                   setAuthError(null);
                   setIsAccountModalOpen(true);
@@ -1406,12 +1654,12 @@ export default function App() {
                       : activeLocalAccount?.displayName || t.historyBtn
                     : t.signInBtn
                 }
-                className="px-2 sm:px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] hover:border-[var(--ink)]/30 text-[11px] font-medium text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+                className="luxury-3d-pill h-8 px-2 sm:px-2.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] hover:border-[var(--ink)]/30 text-[11px] font-medium text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
               >
                 {user || activeLocalAccount ? (
                   <>
                     <History className="w-3.5 h-3.5" style={{ color: accentHex }} />
-                    <span className="hidden sm:inline max-w-[110px] truncate">
+                    <span className="hidden sm:inline max-w-[96px] truncate">
                       {user ? t.historyBtn : activeLocalAccount?.displayName || t.historyBtn}
                     </span>
                     {mergedOrderItems.length > 0 && (
@@ -1431,7 +1679,7 @@ export default function App() {
                 )}
               </button>
 
-              {/* Settings Wheel Dropdown: Palettes, Acoustic Tunes, Languages & TV Showroom Mode */}
+              {/* Settings Wheel Dropdown: Palettes, Acoustic Tunes, Languages & Gallery View */}
               <SettingsGearMenu
                 presetId={presetId}
                 activePreset={activePreset}
@@ -1449,8 +1697,9 @@ export default function App() {
 
               <button
                 type="button"
+                data-testid="header-bag-btn"
                 onClick={handleOpenBagDrawer}
-                className="luxury-3d-pill px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold transition-all hover:opacity-90 cursor-pointer whitespace-nowrap shrink-0 tabular-figures inline-flex items-center gap-2"
+                className="luxury-3d-pill h-8 px-3 sm:px-3.5 rounded-full text-xs font-semibold transition-all hover:opacity-90 cursor-pointer whitespace-nowrap shrink-0 tabular-figures inline-flex items-center gap-1.5"
                 style={{
                   backgroundColor: accentHex,
                   color: accentTextHex,
@@ -1477,19 +1726,21 @@ export default function App() {
 
         {/* Balanced 1440px Editorial Gallery with smooth faded language transition */}
         <main
+          id="main-content"
           className={`relative z-10 flex-1 min-w-0 transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${isLangTransitioning ? 'opacity-15' : 'opacity-100'}`}
           style={{ willChange: isLangTransitioning ? 'opacity' : 'auto' }}
         >
-          {/* Clean Single-Row Collection Mode Bar with Topic-Matched Hover Preview */}
-          <div
+          {/* Simplified Fixed-Height 4-Tab Collection Bar + Compact Art Eras Dropdown */}
+          <nav
+            aria-label={lang === 'th' ? 'หมวดหมู่คอลเลกชัน' : 'Product collections'}
             onMouseLeave={handleScheduleClearHover}
-            className="relative z-30 border-b border-[var(--border)] bg-[var(--surface-card)]/94 backdrop-blur-md shadow-xs"
+            className="relative z-30 min-h-[40px] border-b border-[var(--border)] bg-[var(--surface-card)]/94 backdrop-blur-md shadow-xs"
           >
-            <div className="atelier-container py-1.5 sm:py-2 flex items-center justify-start lg:justify-center">
+            <div className="atelier-container min-h-[40px] py-1 flex items-center justify-between sm:justify-start lg:justify-center gap-1 sm:gap-1.5">
               <div
                 role="tablist"
                 aria-label="Collection Mode"
-                className="no-scrollbar inline-flex items-center gap-1 overflow-x-auto max-w-full whitespace-nowrap snap-x py-0.5 pr-2"
+                className="no-scrollbar inline-flex items-center gap-0.5 sm:gap-1 overflow-x-auto max-w-full whitespace-nowrap snap-x py-0.5"
               >
                 <button
                   type="button"
@@ -1498,13 +1749,13 @@ export default function App() {
                   onMouseEnter={() => handleTabMouseEnter('soaps')}
                   onFocus={() => handleTabMouseEnter('soaps')}
                   onClick={() => handleSelectCatalogMode('soaps')}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 min-h-[34px] sm:min-h-0 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 snap-start"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 snap-start"
                   style={{
                     backgroundColor: catalogMode === 'soaps' ? accentHex : 'transparent',
                     color: catalogMode === 'soaps' ? accentTextHex : 'var(--muted)',
                   }}
                 >
-                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                  <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                   <span className="sm:hidden">{lang === 'th' ? 'สบู่' : 'Soaps'}</span>
                   <span className="hidden sm:inline">{t.modeSoapsBtn}</span>
                 </button>
@@ -1515,13 +1766,13 @@ export default function App() {
                   onMouseEnter={() => handleTabMouseEnter('bath-bombs')}
                   onFocus={() => handleTabMouseEnter('bath-bombs')}
                   onClick={() => handleSelectCatalogMode('bath-bombs')}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 min-h-[34px] sm:min-h-0 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 snap-start"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 snap-start"
                   style={{
                     backgroundColor: catalogMode === 'bath-bombs' ? accentHex : 'transparent',
                     color: catalogMode === 'bath-bombs' ? accentTextHex : 'var(--muted)',
                   }}
                 >
-                  <ScrollText className="w-3.5 h-3.5 shrink-0" />
+                  <ScrollText className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                   <span className="sm:hidden">{lang === 'th' ? 'บาธบอมบ์' : 'Bombs'}</span>
                   <span className="hidden sm:inline">{t.modeBathBombsBtn}</span>
                 </button>
@@ -1532,13 +1783,13 @@ export default function App() {
                   onMouseEnter={() => handleTabMouseEnter('fruit-duos')}
                   onFocus={() => handleTabMouseEnter('fruit-duos')}
                   onClick={() => handleSelectCatalogMode('fruit-duos')}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 min-h-[34px] sm:min-h-0 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 snap-start"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 snap-start"
                   style={{
                     backgroundColor: catalogMode === 'fruit-duos' ? accentHex : 'transparent',
                     color: catalogMode === 'fruit-duos' ? accentTextHex : 'var(--muted)',
                   }}
                 >
-                  <FlaskConical className="w-3.5 h-3.5 shrink-0" />
+                  <FlaskConical className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                   <span className="sm:hidden">{lang === 'th' ? 'ผลไม้' : 'Fruit'}</span>
                   <span className="hidden sm:inline">{t.modeFruitDuosBtn}</span>
                 </button>
@@ -1549,43 +1800,84 @@ export default function App() {
                   onMouseEnter={() => handleTabMouseEnter('category-2')}
                   onFocus={() => handleTabMouseEnter('category-2')}
                   onClick={() => handleSelectCatalogMode('category-2')}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 min-h-[34px] sm:min-h-0 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 snap-start"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 snap-start"
                   style={{
                     backgroundColor: catalogMode === 'category-2' ? accentHex : 'transparent',
                     color: catalogMode === 'category-2' ? accentTextHex : 'var(--muted)',
                   }}
                 >
-                  <Layers className="w-3.5 h-3.5 shrink-0" />
-                  <span className="sm:hidden">{lang === 'th' ? 'ทั้งหมด' : 'Library'}</span>
+                  <Layers className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                  <span className="sm:hidden">{lang === 'th' ? 'ทั้งหมด' : 'All'}</span>
                   <span className="hidden sm:inline">{t.modeCategoryTwoBtn}</span>
                 </button>
+              </div>
 
-                <span aria-hidden="true" className="h-3.5 w-px bg-[var(--border)] mx-0.5 sm:mx-1 shrink-0" />
+              <span aria-hidden="true" className="h-3.5 w-px bg-[var(--border)] shrink-0" />
 
-                {ART_ERAS.map((era) => {
-                  const selected = catalogMode === era.id;
-                  const eraBtnLabel = getEraBtnLabel(era.id);
-                  const compactEraLabel = eraBtnLabel.split('·')[0].trim();
-                  return (
-                    <button
-                      key={era.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onMouseEnter={() => handleTabMouseEnter(era.id)}
-                      onFocus={() => handleTabMouseEnter(era.id)}
-                      onClick={() => handleSelectCatalogMode(era.id)}
-                      className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 min-h-[34px] sm:min-h-0 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 snap-start"
-                      style={{
-                        backgroundColor: selected ? accentHex : 'transparent',
-                        color: selected ? accentTextHex : 'var(--muted)',
-                      }}
-                    >
-                      <span className="sm:hidden">{compactEraLabel}</span>
-                      <span className="hidden sm:inline">{eraBtnLabel}</span>
-                    </button>
-                  );
-                })}
+              {/* Compact Art Eras Dropdown Pill (keeps the category strip serene & focused) */}
+              <div ref={artErasMenuRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  data-testid="art-eras-dropdown-btn"
+                  aria-haspopup="menu"
+                  aria-expanded={isArtErasOpen}
+                  onClick={() => setIsArtErasOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-1 px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border border-[var(--border)] transition-all cursor-pointer whitespace-nowrap"
+                  style={{
+                    backgroundColor: isEraMode ? accentHex : 'var(--surface)',
+                    color: isEraMode ? accentTextHex : 'var(--ink)',
+                    borderColor: isEraMode ? accentHex : 'var(--border)',
+                  }}
+                >
+                  <span className="sm:hidden">
+                    {activeEraMeta
+                      ? getEraBtnLabel(activeEraMeta.id)
+                      : lang === 'th'
+                        ? 'ศิลปะ'
+                        : 'Eras'}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {activeEraMeta
+                      ? getEraBtnLabel(activeEraMeta.id)
+                      : lang === 'th'
+                        ? 'คอลเลกชันศิลปะ'
+                        : 'Art Eras'}
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-150 ${isArtErasOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+
+                {isArtErasOpen && (
+                  <div
+                    role="menu"
+                    aria-label={lang === 'th' ? 'เลือกยุคศิลปะ' : 'Select Art Era'}
+                    className="absolute right-0 mt-1.5 w-48 rounded-2xl border border-[var(--border)] bg-[var(--surface-card)]/98 backdrop-blur-xl shadow-xl p-1.5 z-50 space-y-0.5"
+                  >
+                    {ART_ERAS.map((era) => {
+                      const selected = catalogMode === era.id;
+                      return (
+                        <button
+                          key={era.id}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={selected}
+                          onClick={() => {
+                            handleSelectCatalogMode(era.id);
+                            setIsArtErasOpen(false);
+                          }}
+                          className="w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer flex items-center justify-between"
+                          style={{
+                            backgroundColor: selected ? accentHex : 'transparent',
+                            color: selected ? accentTextHex : 'var(--ink)',
+                          }}
+                        >
+                          <span>{getEraBtnLabel(era.id)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1605,27 +1897,28 @@ export default function App() {
                 triggerRevealSection('#collection');
               }}
             />
-          </div>
+          </nav>
 
-          {/* HERO SECTION */}
+          {/* COMPACT ABOVE-THE-FOLD HERO + FIRST FULL ROW OF MACRO SOAP CARDS */}
           <section
             id="hero"
+            aria-labelledby="hero-heading"
             className="relative border-b border-[var(--border)] bg-transparent overflow-hidden"
           >
-            <div className="atelier-container py-3 sm:py-6 lg:py-8">
-              <div className="hero-landscape-grid grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-6 lg:gap-8 items-start">
-                {/* Editorial Spotlight Card across full width for balanced proportions above the 3-card Top Sellers shelf */}
+            <div className="atelier-container py-2 sm:py-2.5 lg:py-3">
+              <div className="hero-landscape-grid grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3 items-start">
+                {/* Compact Translucent Warm-Cream Editorial Strip (Reserved min-height -> zero CLS) */}
                 <div className="hero-landscape-col-copy md:col-span-12">
                   <motion.div
                     key={catalogMode}
-                    initial={{ opacity: 0, y: 12 }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                    className="hero-landscape-card luxury-3d-card p-3.5 sm:p-6 lg:p-8 bg-[var(--surface-card)]/94 backdrop-blur-md flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 sm:gap-6"
+                    transition={{ duration: 0.2 }}
+                    className="hero-landscape-card luxury-3d-card min-h-[104px] sm:min-h-[96px] lg:min-h-[88px] px-3.5 py-2.5 sm:px-5 sm:py-3 bg-[var(--surface-card)]/93 backdrop-blur-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-4"
                   >
-                    <div className="space-y-1.5 sm:space-y-3 max-w-2xl">
+                    <div className="space-y-0.5 sm:space-y-1 max-w-2xl min-w-0">
                       <p
-                        className="text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] uppercase truncate"
+                        className="text-[10px] font-semibold tracking-[0.14em] uppercase truncate"
                         style={{ color: accentHex }}
                       >
                         {activeEraMeta
@@ -1637,67 +1930,69 @@ export default function App() {
                             : catalogMode === 'category-2'
                               ? t.categoryTwoEyebrow
                               : lang === 'th'
-                                ? 'เมซงความหอมละมุน'
+                                ? 'เมซงความหอมละมุน · กรุงเทพฯ'
                                 : t.heroAtelierLabel}
                       </p>
 
-                      <div className="space-y-1 sm:space-y-2.5">
-                        <h1 className="marshmallow-text font-serif fluid-hero-display tracking-tight text-[var(--ink)]">
-                          <span className="block">
-                            {activeEraMeta
-                              ? lang === 'th'
-                                ? activeEraMeta.heroLine1Th
-                                : activeEraMeta.heroLine1En
-                              : catalogMode === 'bath-bombs'
-                                ? t.bathHeroLine1
-                                : catalogMode === 'fruit-duos'
-                                  ? t.fruitDuosHeading
-                                  : catalogMode === 'category-2'
-                                    ? t.categoryTwoHeading
-                                    : t.heroLine1}
-                          </span>
-                          <span className="block mt-0.5 sm:mt-1 rainbow-sparkle-text">
-                            {activeEraMeta
-                              ? lang === 'th'
-                                ? activeEraMeta.heroLine2Th
-                                : activeEraMeta.heroLine2En
-                              : catalogMode === 'bath-bombs'
-                                ? t.bathHeroLine2
-                                : catalogMode === 'fruit-duos'
-                                  ? lang === 'th'
-                                    ? 'มะม่วง · สตรอว์เบอร์รี · เกลือแร่ทะเลเดดซี'
-                                    : 'Mango · Strawberry · Sea Mineral'
-                                  : catalogMode === 'category-2'
-                                    ? lang === 'th'
-                                      ? 'สบู่ก้อน & บาธบอมบ์ครบชุด'
-                                      : 'Complete Soaps & Bath Bombs'
-                                    : t.heroLine2}
-                          </span>
-                        </h1>
-                        <p className="hidden sm:block fluid-lead-copy text-[var(--muted)] max-w-xl">
+                      <h1
+                        id="hero-heading"
+                        className="marshmallow-text font-serif text-xl sm:text-2xl lg:text-[1.65rem] xl:text-[1.85rem] leading-[1.14] tracking-tight text-[var(--ink)]"
+                      >
+                        <span>
                           {activeEraMeta
                             ? lang === 'th'
-                              ? activeEraMeta.heroSummaryTh
-                              : activeEraMeta.heroSummaryEn
+                              ? activeEraMeta.heroLine1Th
+                              : activeEraMeta.heroLine1En
                             : catalogMode === 'bath-bombs'
-                              ? t.bathHeroSummary
+                              ? t.bathHeroLine1
                               : catalogMode === 'fruit-duos'
-                                ? t.fruitDuosSub
+                                ? t.fruitDuosHeading
                                 : catalogMode === 'category-2'
-                                  ? t.categoryTwoSub
-                                  : t.heroSummary}
-                        </p>
-                      </div>
+                                  ? t.categoryTwoHeading
+                                  : t.heroLine1}
+                        </span>{' '}
+                        <span className="rainbow-sparkle-text">
+                          {activeEraMeta
+                            ? lang === 'th'
+                              ? activeEraMeta.heroLine2Th
+                              : activeEraMeta.heroLine2En
+                            : catalogMode === 'bath-bombs'
+                              ? t.bathHeroLine2
+                              : catalogMode === 'fruit-duos'
+                                ? lang === 'th'
+                                  ? 'มะม่วง · สตรอว์เบอร์รี · เดดซี'
+                                  : 'Mango · Strawberry · Sea Mineral'
+                                : catalogMode === 'category-2'
+                                  ? lang === 'th'
+                                    ? 'สบู่ก้อน & บาธบอมบ์ครบชุด'
+                                    : 'Complete Soaps & Bath Bombs'
+                                  : t.heroLine2}
+                        </span>
+                      </h1>
+
+                      <p className="hidden sm:block text-xs sm:text-[13px] text-[var(--muted)] line-clamp-1">
+                        {activeEraMeta
+                          ? lang === 'th'
+                            ? activeEraMeta.heroSummaryTh
+                            : activeEraMeta.heroSummaryEn
+                          : catalogMode === 'bath-bombs'
+                            ? t.bathHeroSummary
+                            : catalogMode === 'fruit-duos'
+                              ? t.fruitDuosSub
+                              : catalogMode === 'category-2'
+                                ? t.categoryTwoSub
+                                : t.heroSummary}
+                      </p>
                     </div>
 
-                    {/* Primary & Secondary Editorial Actions */}
-                    <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+                    {/* Focused Editorial CTAs */}
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
                       <a
                         href={activeEraMeta ? '#secret-vault' : '#collection'}
                         onClick={() =>
                           triggerRevealSection(activeEraMeta ? '#secret-vault' : '#collection')
                         }
-                        className="luxury-3d-pill inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-semibold transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
+                        className="luxury-3d-pill inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-semibold transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
                         style={{ backgroundColor: accentHex, color: accentTextHex }}
                       >
                         <span>
@@ -1711,50 +2006,31 @@ export default function App() {
                                   ? t.modeCategoryTwoBtn
                                   : t.explore30}
                         </span>
-                        <ArrowDownRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        <ArrowDownRight className="w-3.5 h-3.5" />
                       </a>
 
-                      {activeEraMeta ? (
-                        <a
-                          href="#vault-marble-boxes"
-                          onClick={() => triggerRevealSection('#secret-vault')}
-                          className="luxury-3d-pill hidden sm:inline-flex items-center px-5 py-2.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] hover:bg-[var(--surface)] text-[var(--ink)] text-xs font-medium transition-colors whitespace-nowrap shrink-0"
-                        >
-                          {t.vaultEraCoffretEyebrow.split('·')[0].trim()}
-                        </a>
-                      ) : catalogMode === 'soaps' ? (
-                        <a
-                          href="#gifting"
-                          onClick={() => triggerRevealSection('#gifting')}
-                          className="luxury-3d-pill inline-flex items-center px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] hover:bg-[var(--surface)] text-[var(--ink)] text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap shrink-0"
-                        >
-                          {t.casesCta}
-                        </a>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleOpenBombNutrition('bb-bright-white-wine')}
-                          className="luxury-3d-pill hidden sm:inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] hover:bg-[var(--surface)] text-[var(--ink)] text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                        >
-                          <ScrollText className="w-3.5 h-3.5" style={{ color: accentHex }} />
-                          <span>{t.bathNutritionBtn}</span>
-                        </button>
-                      )}
+                      <a
+                        href="#marble-builder"
+                        className="luxury-3d-pill inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-[var(--border)] bg-[var(--surface-card)] hover:bg-[var(--surface)] text-[var(--ink)] text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                      >
+                        <Gift className="w-3.5 h-3.5 shrink-0" style={{ color: accentHex }} />
+                        <span>{lang === 'th' ? 'จัดเซตหีบ 4 ชิ้น (-15%)' : 'Build 4-Pc Chest (-15%)'}</span>
+                      </a>
 
                       <button
                         type="button"
                         data-testid="open-mobile-kits-btn"
                         onClick={() => setIsMobileKitsOpen(true)}
-                        className="luxury-3d-pill inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] hover:bg-[var(--surface)] text-[var(--ink)] text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="luxury-3d-pill sm:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] text-[var(--ink)] text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0"
                       >
-                        <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: accentHex }} />
+                        <Sparkles className="w-3 h-3 shrink-0" style={{ color: accentHex }} />
                         <span>{t.mobileKitsOpenBtn}</span>
                       </button>
                     </div>
                   </motion.div>
                 </div>
 
-                {/* Full-Width 3-Card Top Bestsellers Shelf across tablet & desktop */}
+                {/* Full-Width 3-Card Macro Soap Row — Fits 100% Above the Fold */}
                 <div className="hero-landscape-col-carousel md:col-span-12">
                   <HeroTopSellerCarousel
                     mode={catalogMode}
@@ -1782,6 +2058,22 @@ export default function App() {
               </div>
             </div>
           </section>
+
+          {/* LIVE SEARCH + SKIN CONCERN & SCENT FINDER (Deferred to keep initial TBT < 200ms) */}
+          <LazyGallerySection id="formula-finder" minHeightClass="min-h-[168px]" rootMargin="320px 0px">
+            <CatalogDiscoveryBar
+              accentHex={accentHex}
+              accentTextHex={accentTextHex}
+              onOpenSoap={handleOpenPodium}
+              onOpenBomb={handleOpenBombNutrition}
+              onAddSoapToBag={(soap, qty, asSlice) => handleAddSoapToBag(soap, qty, asSlice)}
+              onAddBombToBag={handleAddBombToBag}
+              onJumpToBuilder={() => {
+                triggerRevealSection('marble-builder');
+                document.getElementById('marble-builder')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            />
+          </LazyGallerySection>
 
           {/* TV DISPLAY SHOWROOM BANNER */}
           {isTvMode && (
@@ -2090,6 +2382,16 @@ export default function App() {
             </AnimatePresence>
           )}
 
+          {/* INTERACTIVE 4-PIECE MARBLE CHEST BUNDLE BUILDER WITH LIVE 15% SAVINGS (Deferred) */}
+          <LazyGallerySection id="marble-builder" minHeightClass="min-h-[620px]" rootMargin="420px 0px">
+            <MarbleChestBuilderSection
+              accentHex={accentHex}
+              accentTextHex={accentTextHex}
+              onAddCustomBundleToBag={handleAddCustomBundleToBag}
+              onOpenBagDrawer={handleOpenBagDrawer}
+            />
+          </LazyGallerySection>
+
           {/* SECTION 3: Instagram Tagged Social Proof Mentions */}
           <LazyGallerySection id="social-proof" minHeightClass="min-h-[340px]" rootMargin="440px 0px">
             <SocialProofSection accentHex={accentHex} accentTextHex={accentTextHex} />
@@ -2114,22 +2416,27 @@ export default function App() {
               onSelectMode={handleSelectCatalogMode}
             />
           </LazyGallerySection>
-          <MailingListBanner
-            accentHex={accentHex}
-            accentTextHex={accentTextHex}
-            userEmail={user?.email}
-            userUid={user?.uid}
-            adCookiesAccepted={cookiePrefs.adCookies}
-          />
+          <LazyGallerySection id="mailing-list" minHeightClass="min-h-[220px]" rootMargin="420px 0px">
+            <MailingListBanner
+              accentHex={accentHex}
+              accentTextHex={accentTextHex}
+              userEmail={user?.email}
+              userUid={user?.uid}
+              adCookiesAccepted={cookiePrefs.adCookies}
+            />
+          </LazyGallerySection>
 
           {/* Clean Maison Footer & Single Non-Duplicated Archival Correspondence Banner */}
-          <footer className="relative z-10 border-t border-[var(--border)] bg-transparent py-8 sm:py-10">
+          <footer className="relative z-10 border-t border-[var(--border)] bg-transparent pt-8 pb-16 sm:pt-10 sm:pb-16">
             <div className="atelier-container space-y-5">
               {/* Boxed Frosted Quick-Jump Footer Strip */}
               <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-card)]/94 backdrop-blur-md px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-4">
                 <span className="text-xs font-medium text-[var(--muted)]">{t.originLocation}</span>
 
-                <nav className="flex flex-wrap items-center gap-5 text-xs font-medium text-[var(--muted)]">
+                <nav
+                  aria-label={lang === 'th' ? 'ลิงก์ท้ายหน้า' : 'Footer navigation'}
+                  className="flex flex-wrap items-center gap-5 text-xs font-medium text-[var(--muted)]"
+                >
                   <a
                     href="#collection"
                     onClick={() => triggerRevealSection('collection')}
@@ -2239,6 +2546,8 @@ export default function App() {
                         <img
                           src="/assets/aistudio/Victorian_Lace_Alphabet_Clipart_Printable__1__16758b81.jpg"
                           alt="Victorian lace and rose-gold filigree A monogram crest adapted for GentleBubble by AR"
+                          width={160}
+                          height={192}
                           loading="lazy"
                           decoding="async"
                           referrerPolicy="no-referrer"
@@ -2260,6 +2569,8 @@ export default function App() {
                     src="/assets/aistudio/802485227409076504_6ba34077.jpg"
                     alt=""
                     aria-hidden="true"
+                    width={176}
+                    height={176}
                     loading="lazy"
                     decoding="async"
                     className="pointer-events-none select-none absolute -right-4 -bottom-4 w-44 h-44 object-contain opacity-[0.12] mix-blend-multiply dark:mix-blend-soft-light"
@@ -2398,14 +2709,18 @@ export default function App() {
           </Suspense>
         )}
 
-        {/* Interactive 4K Craft Detail Zoom Lightbox */}
-        <ImageZoomModal
-          target={zoomTarget}
-          accentHex={accentHex}
-          onClose={() => setZoomTarget(null)}
-        />
+        {/* Interactive 4K Craft Detail Zoom Lightbox (Code-split until opened) */}
+        {zoomTarget && (
+          <Suspense fallback={null}>
+            <ImageZoomModal
+              target={zoomTarget}
+              accentHex={accentHex}
+              onClose={() => setZoomTarget(null)}
+            />
+          </Suspense>
+        )}
 
-        {/* Account Sign-In, Local Accounts DB, Saved History & Paid/Tracking Order Portal */}
+        {/* Member Account Profile, Avatars, DOB, Saved History & GDPR Privacy Controls */}
         {isAccountModalOpen && (
           <Suspense fallback={null}>
             <AccountHistoryModal
@@ -2415,6 +2730,8 @@ export default function App() {
               localAccounts={localAccounts}
               historyItems={mergedHistory}
               orderItems={mergedOrderItems}
+              wishlistIds={wishlistIds}
+              cookiePrefs={cookiePrefs}
               accentHex={accentHex}
               accentTextHex={accentTextHex}
               onClose={() => setIsAccountModalOpen(false)}
@@ -2425,6 +2742,7 @@ export default function App() {
               onConnectLocalAccount={handleConnectLocalAccount}
               onSwitchLocalAccount={handleSwitchLocalAccount}
               onDisconnectLocalAccount={handleDisconnectLocalAccount}
+              onDeleteAccount={handleDeleteAccount}
               onRefreshTracking={handleRefreshOrderTracking}
               isSigningIn={isSigningIn}
               authError={authError}
@@ -2457,32 +2775,38 @@ export default function App() {
           </Suspense>
         )}
 
-        {/* Ready-Made Mobile Finger-Swipe 6-Set Trio Ritual Deck */}
-        <MobileKitSwipeOverlay
-          isOpen={isMobileKitsOpen}
-          accentHex={accentHex}
-          accentTextHex={accentTextHex}
-          totalBagCount={totalBagCount}
-          priceMode={mobilePriceMode}
-          onChangePriceMode={setMobilePriceMode}
-          onCloseEnterFullSite={handleCloseMobileKits}
-          onOrderKit={handleOrderMobileKit}
-          onOpenBagDrawer={() => {
-            handleCloseMobileKits();
-            handleOpenBagDrawer();
-          }}
-          onZoomImage={setZoomTarget}
-        />
+        {/* Ready-Made Mobile Finger-Swipe 6-Set Trio Ritual Deck (Code-split until opened) */}
+        {isMobileKitsOpen && (
+          <Suspense fallback={null}>
+            <MobileKitSwipeOverlay
+              isOpen={isMobileKitsOpen}
+              accentHex={accentHex}
+              accentTextHex={accentTextHex}
+              totalBagCount={totalBagCount}
+              priceMode={mobilePriceMode}
+              onChangePriceMode={setMobilePriceMode}
+              onCloseEnterFullSite={handleCloseMobileKits}
+              onOrderKit={handleOrderMobileKit}
+              onOpenBagDrawer={() => {
+                handleCloseMobileKits();
+                handleOpenBagDrawer();
+              }}
+              onZoomImage={setZoomTarget}
+            />
+          </Suspense>
+        )}
 
-        {/* French Tricolor Bell-Pinch Smart Scroller with Type-Based Jump */}
-        <SmartFrenchScroller
-          catalogMode={catalogMode}
-          activeLineFilter={activeLineFilter}
-          accentHex={accentHex}
-          accentTextHex={accentTextHex}
-          onSelectCatalogMode={handleSelectCatalogMode}
-          onSelectLineFilter={setActiveLineFilter}
-        />
+        {/* French Tricolor Bell-Pinch Smart Scroller (Code-split & desktop xl-only) */}
+        <Suspense fallback={null}>
+          <SmartFrenchScroller
+            catalogMode={catalogMode}
+            activeLineFilter={activeLineFilter}
+            accentHex={accentHex}
+            accentTextHex={accentTextHex}
+            onSelectCatalogMode={handleSelectCatalogMode}
+            onSelectLineFilter={setActiveLineFilter}
+          />
+        </Suspense>
       </div>
     </MotionConfig>
   );

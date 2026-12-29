@@ -61,19 +61,67 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Preconnects for Fast Initial Paint & Auth Handshake -->
+    <!-- Preload #1 LCP Macro Soap Image (Mobile & Desktop) + #2/#3 on Desktop Only -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      fetchpriority="high"
+      imagesrcset="/optimized-media/tall_christmas_pine_1794830280305-480w.avif 480w, /optimized-media/tall_christmas_pine_1794830280305-960w.avif 960w"
+      imagesizes="(max-width: 639px) 92vw, (max-width: 1023px) 46vw, (max-width: 1439px) 31vw, 440px"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      media="(min-width: 768px)"
+      imagesrcset="/optimized-media/tall_avocado_leaf_1794830256762-480w.avif 480w, /optimized-media/tall_avocado_leaf_1794830256762-960w.avif 960w"
+      imagesizes="(max-width: 1023px) 46vw, (max-width: 1439px) 31vw, 440px"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      media="(min-width: 768px)"
+      imagesrcset="/optimized-media/tall_espresso_noir_1794830230537-480w.avif 480w, /optimized-media/tall_espresso_noir_1794830230537-960w.avif 960w"
+      imagesizes="(max-width: 1023px) 46vw, (max-width: 1439px) 31vw, 440px"
+    />
+
+    <!-- Preconnects for Non-Blocking Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://www.googleapis.com" crossorigin />
     <link rel="dns-prefetch" href="https://firestore.googleapis.com" />
-    <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
 
-    <!-- Google AdSense -->
-    <script
-      async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5336261197316339"
-      crossorigin="anonymous"
-    ></script>
+    <!-- Critical Above-the-Fold Styles (Zero Render-Blocking Flash & Reserved CLS Dimensions) -->
+    <style id="critical-css">
+      :root {
+        --canvas: #FAF7F0;
+        --surface: #F3EDE0;
+        --surface-card: #FFFCF6;
+        --border: rgba(88, 72, 54, 0.14);
+        --ink: #2A2017;
+        --muted: #665848;
+        --accent: #4E7A51;
+        --accent-soft: rgba(78, 122, 81, 0.14);
+      }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--canvas);
+        color: var(--ink);
+        font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+      .atelier-sticky-header {
+        position: sticky;
+        top: 0;
+        min-height: 52px;
+      }
+      .font-serif {
+        font-family: 'Playfair Display', 'Lora', Georgia, 'Times New Roman', serif;
+      }
+    </style>
 
     <!-- OpenGraph Social Metadata (1200x630) -->
     <meta property="og:type" content="website" />
@@ -464,10 +512,19 @@
       }
     </script>
 
+    <!-- Non-Render-Blocking Google Fonts with font-display: swap -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+Thai:wght@400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+Thai:wght@400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+Thai:wght@400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>
@@ -488,5 +545,24 @@
       </main>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Defer non-critical AdSense script until after page load & idle to protect FCP/LCP/TBT
+      window.addEventListener('load', function () {
+        var injectAds = function () {
+          if (window.__gbAdSenseLoaded) return;
+          window.__gbAdSenseLoaded = true;
+          var s = document.createElement('script');
+          s.async = true;
+          s.crossOrigin = 'anonymous';
+          s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5336261197316339';
+          document.head.appendChild(s);
+        };
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(injectAds, { timeout: 3500 });
+        } else {
+          window.setTimeout(injectAds, 2800);
+        }
+      }, { once: true });
+    </script>
   </body>
 </html>

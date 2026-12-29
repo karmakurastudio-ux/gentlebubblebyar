@@ -1,5 +1,6 @@
-import React, { memo, useEffect, useState } from 'react';
+import React, { memo, useEffect, useMemo, useState } from 'react';
 import { Sparkles } from 'lucide-react';
+import { DEFAULT_CARD_SIZES, getResponsiveMacroMedia } from '../utils/responsiveMedia';
 
 interface ResilientImageProps {
   src: string;
@@ -12,25 +13,36 @@ interface ResilientImageProps {
   fallbackTitle?: string;
   fallbackGradient?: string;
   priority?: boolean;
+  eager?: boolean;
+  sizes?: string;
+  hoverZoom?: boolean;
 }
 
 export const ResilientImage: React.FC<ResilientImageProps> = memo(({
   src,
   alt,
   title,
-  width = 800,
-  height = 800,
+  width = 480,
+  height = 480,
   itemProp = 'image',
   className = 'w-full h-full object-cover',
   fallbackTitle = 'GentleBubble by AR',
   fallbackGradient = 'from-[#F3EAE8] via-[#FAF7F5] to-[#EBDAD7]',
   priority = false,
+  eager = false,
+  sizes = DEFAULT_CARD_SIZES,
+  hoverZoom = false,
 }) => {
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
     setHasError(false);
   }, [src]);
+
+  const responsiveMedia = useMemo(
+    () => getResponsiveMacroMedia(src, sizes),
+    [src, sizes],
+  );
 
   if (hasError || !src) {
     return (
@@ -45,7 +57,13 @@ export const ResilientImage: React.FC<ResilientImageProps> = memo(({
     );
   }
 
-  return (
+  const combinedClassName = hoverZoom
+    ? `${className} motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:transform-none`
+    : className;
+
+  const isEager = priority || eager;
+
+  const imgElement = (
     <img
       src={src}
       alt={alt}
@@ -53,13 +71,33 @@ export const ResilientImage: React.FC<ResilientImageProps> = memo(({
       width={width}
       height={height}
       itemProp={itemProp}
-      loading={priority ? 'eager' : 'lazy'}
+      loading={isEager ? 'eager' : 'lazy'}
       decoding="async"
-      fetchPriority={priority ? 'high' : 'low'}
+      fetchPriority={priority ? 'high' : eager ? 'auto' : 'low'}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
-      className={className}
+      className={combinedClassName}
     />
+  );
+
+  if (!responsiveMedia) {
+    return imgElement;
+  }
+
+  return (
+    <picture className="block w-full h-full">
+      <source
+        type="image/avif"
+        srcSet={responsiveMedia.avifSrcSet}
+        sizes={responsiveMedia.sizes}
+      />
+      <source
+        type="image/webp"
+        srcSet={responsiveMedia.webpSrcSet}
+        sizes={responsiveMedia.sizes}
+      />
+      {imgElement}
+    </picture>
   );
 });
 

@@ -1,15 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import {
+  AlertTriangle,
+  Calendar,
+  Check,
   CheckCircle2,
   Clock,
   CreditCard,
+  Download,
   History,
+  Lock,
   LogIn,
   LogOut,
   MapPin,
   PackageCheck,
   Receipt,
   RefreshCw,
+  ShieldCheck,
+  Sparkles,
   Trash2,
   Truck,
   UserCheck,
@@ -22,11 +29,14 @@ import { formatThb } from '../data/soaps';
 import {
   AtelierOrderRecord,
   AtelierOrderStatus,
+  CookiePreferences,
   LocalAccountProfile,
   PaymentStatus,
   SavedHistoryItem,
 } from '../services/atelierStoreService';
 import { ResilientImage } from './ResilientImage';
+import { FEMININE_AVATAR_STYLES, getFeminineAvatarById } from '../utils/profileAvatars';
+import { buildAccountDataExportPayload, validateDateOfBirth } from '../utils/accountPrivacy';
 
 interface AccountHistoryModalProps {
   isOpen: boolean;
@@ -35,6 +45,8 @@ interface AccountHistoryModalProps {
   localAccounts: LocalAccountProfile[];
   historyItems: SavedHistoryItem[];
   orderItems: AtelierOrderRecord[];
+  wishlistIds?: string[];
+  cookiePrefs?: CookiePreferences;
   accentHex: string;
   accentTextHex?: string;
   onClose: () => void;
@@ -42,9 +54,14 @@ interface AccountHistoryModalProps {
   onSignOut: () => void;
   onClearHistory: () => void;
   onSelectHistoryItem: (entry: SavedHistoryItem) => void;
-  onConnectLocalAccount: (displayName: string, email: string) => void;
+  onConnectLocalAccount: (
+    displayName: string,
+    email: string,
+    extra?: { avatarId?: string; dateOfBirth?: string; defaultAddress?: string },
+  ) => void;
   onSwitchLocalAccount: (accountId: string) => void;
   onDisconnectLocalAccount: () => void;
+  onDeleteAccount?: () => void;
   onRefreshTracking?: () => Promise<void>;
   isSigningIn?: boolean;
   authError?: string | null;
@@ -55,12 +72,12 @@ const ORDER_STAGES: Array<{
   labelTh: string;
   labelEn: string;
 }> = [
-  { id: 'queued', labelTh: 'รับคำสั่ง', labelEn: 'Queued' },
-  { id: 'molding', labelTh: 'สลักลาย', labelEn: 'Carved Craft' },
-  { id: 'batching', labelTh: 'ปรุงสูตร', labelEn: 'Batching' },
-  { id: 'curing', labelTh: 'บ่ม/แช่แข็ง', labelEn: 'Curing' },
-  { id: 'packing', labelTh: 'แพ็คผนึก', labelEn: 'Packing' },
-  { id: 'shipped', labelTh: 'จัดส่งแล้ว', labelEn: 'Shipped' },
+  { id: 'queued', labelTh: 'รับคำสั่ง', labelEn: 'Received' },
+  { id: 'molding', labelTh: 'สลักลาย', labelEn: 'Carved' },
+  { id: 'batching', labelTh: 'ปรุงสูตร', labelEn: 'Poured' },
+  { id: 'curing', labelTh: 'บ่มเนื้อสบู่', labelEn: 'Curing' },
+  { id: 'packing', labelTh: 'ห่อของขวัญ', labelEn: 'Gift Wrapped' },
+  { id: 'shipped', labelTh: 'จัดส่งแล้ว', labelEn: 'Dispatched' },
 ];
 
 const PAYMENT_STATUS_STYLE: Record<
@@ -75,15 +92,15 @@ const PAYMENT_STATUS_STYLE: Record<
     border: 'rgba(22, 163, 74, 0.35)',
   },
   pending: {
-    labelEn: 'PENDING PAYMENT',
-    labelTh: 'รอตรวจสอบยอด',
+    labelEn: 'AWAITING SLIP',
+    labelTh: 'รอตรวจสอบสลิป',
     bg: 'rgba(217, 119, 6, 0.14)',
     fg: '#B45309',
     border: 'rgba(217, 119, 6, 0.35)',
   },
   cod: {
-    labelEn: 'COLLECT ON DELIVERY',
-    labelTh: 'เก็บเงินปลายทาง',
+    labelEn: 'PAY ON DELIVERY',
+    labelTh: 'ชำระปลายทาง',
     bg: 'rgba(79, 70, 229, 0.12)',
     fg: '#4338CA',
     border: 'rgba(79, 70, 229, 0.3)',
@@ -104,6 +121,8 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
   localAccounts,
   historyItems,
   orderItems,
+  wishlistIds = [],
+  cookiePrefs,
   accentHex,
   accentTextHex = '#FFFFFF',
   onClose,
@@ -114,20 +133,37 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
   onConnectLocalAccount,
   onSwitchLocalAccount,
   onDisconnectLocalAccount,
+  onDeleteAccount,
   onRefreshTracking,
   isSigningIn = false,
   authError = null,
 }) => {
   const { lang, t } = useLanguage();
-  const [tab, setTab] = useState<'orders' | 'viewed' | 'accounts'>(
-    orderItems.length > 0 ? 'orders' : 'viewed',
+  const [tab, setTab] = useState<'profile' | 'orders' | 'viewed'>(
+    orderItems.length > 0 ? 'orders' : 'profile',
   );
-  const [localNameInput, setLocalNameInput] = useState('');
-  const [localEmailInput, setLocalEmailInput] = useState('');
+  const [profileName, setProfileName] = useState('');
+  const [profileEmail, setProfileEmail] = useState('');
+  const [selectedAvatarId, setSelectedAvatarId] = useState<string>(FEMININE_AVATAR_STYLES[0].id);
+  const [dateOfBirth, setDateOfBirth] = useState('');
+  const [profileSavedToast, setProfileSavedToast] = useState(false);
+  const [dataDownloadedToast, setDataDownloadedToast] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const hasConnectedProfile = Boolean(user || activeLocalAccount);
+  const activeAvatar = getFeminineAvatarById(activeLocalAccount?.avatarId ?? selectedAvatarId);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setProfileName(activeLocalAccount?.displayName || user?.displayName || '');
+    setProfileEmail(activeLocalAccount?.email || user?.email || '');
+    setSelectedAvatarId(activeLocalAccount?.avatarId || FEMININE_AVATAR_STYLES[0].id);
+    setDateOfBirth(activeLocalAccount?.dateOfBirth || '');
+    setFormError(null);
+    setShowDeleteConfirm(false);
+  }, [isOpen, activeLocalAccount, user]);
 
   useEffect(() => {
     if (isOpen && tab === 'orders' && orderItems.length > 0 && onRefreshTracking) {
@@ -138,31 +174,96 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleLocalCreateSubmit = (e: React.FormEvent) => {
+  const activeEmail = user?.email || activeLocalAccount?.email || '';
+  const activeName =
+    activeLocalAccount?.displayName || user?.displayName || activeEmail || (lang === 'th' ? 'คุณลูกค้าคนพิเศษ' : 'Valued Guest');
+
+  const handleProfileSave = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanEmail = localEmailInput.trim().toLowerCase();
+    const cleanEmail = (profileEmail || user?.email || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setFormError(
         lang === 'th'
-          ? 'กรุณาระบุอีเมลที่ถูกต้องสำหรับเชื่อมต่อบัญชี'
-          : 'Please enter a valid email address to connect your local account.',
+          ? 'กรุณากรอกอีเมลให้ถูกต้องเพื่อบันทึกโปรไฟล์ของคุณ'
+          : 'Please enter a valid email address so we can keep your profile safe.',
       );
       return;
     }
+
+    const dobCheck = validateDateOfBirth(dateOfBirth);
+    if (!dobCheck.valid) {
+      setFormError(
+        lang === 'th'
+          ? 'กรุณาระบุวันเกิดที่ถูกต้อง (ต้องไม่เป็นวันที่ในอนาคต)'
+          : 'Please choose a valid Date of Birth that is not in the future.',
+      );
+      return;
+    }
+
     setFormError(null);
-    onConnectLocalAccount(localNameInput.trim() || cleanEmail.split('@')[0], cleanEmail);
-    setLocalNameInput('');
-    setLocalEmailInput('');
-    setTab('orders');
+    onConnectLocalAccount(
+      profileName.trim() || cleanEmail.split('@')[0],
+      cleanEmail,
+      {
+        avatarId: selectedAvatarId,
+        dateOfBirth: dateOfBirth.trim(),
+      },
+    );
+    setProfileSavedToast(true);
+    window.setTimeout(() => setProfileSavedToast(false), 2500);
   };
 
-  const activeEmail = user?.email || activeLocalAccount?.email || '';
-  const activeName =
-    user?.displayName || activeLocalAccount?.displayName || activeEmail || 'Collector';
+  const handleDownloadMyData = () => {
+    const payload = buildAccountDataExportPayload({
+      profile: {
+        displayName: activeName,
+        email: activeEmail || 'guest@gentlebubblebyar.com',
+        avatarId: activeLocalAccount?.avatarId || selectedAvatarId,
+        dateOfBirth: activeLocalAccount?.dateOfBirth || dateOfBirth || undefined,
+        defaultAddress: activeLocalAccount?.defaultAddress,
+        authProvider: user ? 'google' : 'profile',
+      },
+      savedHistory: cookiePrefs?.savedHistory ?? true,
+      personalizedRecommendations: cookiePrefs?.adCookies ?? false,
+      wishlistIds,
+      viewedRituals: historyItems,
+      orders: orderItems,
+    });
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `gentlebubble-my-data-${dateStamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    setDataDownloadedToast(true);
+    window.setTimeout(() => setDataDownloadedToast(false), 3000);
+  };
+
+  const handleConfirmDeleteAccount = () => {
+    setShowDeleteConfirm(false);
+    if (onDeleteAccount) {
+      onDeleteAccount();
+    } else {
+      onClearHistory();
+      onDisconnectLocalAccount();
+      if (user) onSignOut();
+    }
+    setProfileName('');
+    setProfileEmail('');
+    setDateOfBirth('');
+  };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#241E2C]/65 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#241E2C]/60 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={t.historyTitle}
@@ -170,79 +271,79 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[90dvh] flex flex-col luxury-3d-card bg-[var(--surface-card)] border border-[var(--border)] overflow-hidden shadow-2xl"
+        className="w-full max-w-2xl max-h-[92dvh] flex flex-col luxury-3d-card bg-[var(--surface-card)] border border-[var(--border)] overflow-hidden shadow-2xl"
       >
-        <div className="px-5 py-4 border-b border-[var(--border)] bg-[var(--surface)] flex items-center justify-between gap-3">
-          <div>
-            <h2 className="font-serif text-xl font-medium text-[var(--ink)]">{t.historyTitle}</h2>
-            <p className="text-[11px] text-[var(--muted)]">
-              {lang === 'th'
-                ? 'ดูประวัติรายการที่เข้าชมและสถานะคำสั่งซื้อของคุณแบบเรียลไทม์'
-                : 'Track your viewed rituals and order status in real time'}
-            </p>
+        {/* Warm Editorial Header */}
+        <div className="px-5 py-4 border-b border-[var(--border)] bg-[var(--surface)]/80 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <img
+              src={user?.photoURL || activeAvatar.svgDataUri}
+              alt={activeName}
+              className="w-10 h-10 rounded-full border-2 object-cover shrink-0 shadow-sm"
+              style={{ borderColor: accentHex }}
+            />
+            <div className="min-w-0">
+              <h2 className="font-serif text-lg sm:text-xl font-medium text-[var(--ink)] truncate">
+                {lang === 'th' ? 'โปรไฟล์ส่วนตัวและคำสั่งซื้อของคุณ' : 'Your GentleBubble Profile'}
+              </h2>
+              <p className="text-[11px] text-[var(--muted)] truncate">
+                {lang === 'th'
+                  ? 'ดูแลโปรไฟล์ วันเกิด ความเป็นส่วนตัว และติดตามคำสั่งซื้อได้อย่างสบายใจ'
+                  : 'Personalise your ritual profile, privacy choices, and order care in one calm space'}
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="w-9 h-9 rounded-full border border-[var(--border)] bg-[var(--surface-card)] flex items-center justify-center text-[var(--ink)] cursor-pointer"
+            className="w-9 h-9 rounded-full border border-[var(--border)] bg-[var(--surface-card)] flex items-center justify-center text-[var(--ink)] cursor-pointer shrink-0 hover:border-[var(--ink)]/35"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-5 space-y-4 overflow-y-auto flex-1">
-          {/* Active Profile Bar or Quick Connect */}
-          {hasConnectedProfile ? (
-            <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                {user?.photoURL ? (
-                  <img
-                    src={user.photoURL}
-                    alt={activeName}
-                    className="w-9 h-9 rounded-full border border-[var(--border)] shrink-0 object-cover"
-                  />
-                ) : (
-                  <div
-                    className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-semibold shrink-0"
-                    style={{ backgroundColor: accentHex, color: accentTextHex }}
-                  >
-                    {activeName[0].toUpperCase()}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <p className="text-xs font-semibold text-[var(--ink)] truncate">{activeName}</p>
-                    <span className="px-1.5 py-0.5 rounded bg-[var(--surface-card)] border border-[var(--border)] text-[9.5px] font-medium text-[var(--muted)]">
-                      {user
-                        ? 'Google'
-                        : lang === 'th'
-                          ? 'บัญชีสมาชิก'
-                          : 'Saved Profile'}
-                    </span>
-                  </div>
+        <div className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+          {/* Warm Account Bar */}
+          <div className="p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/80 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Sparkles className="w-4 h-4 shrink-0" style={{ color: accentHex }} />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[var(--ink)] truncate">
+                  {hasConnectedProfile
+                    ? `${lang === 'th' ? 'ยินดีต้อนรับค่ะ' : 'Welcome back'}, ${activeName}`
+                    : lang === 'th'
+                      ? 'เชื่อมต่อบัญชี Google หรือตั้งค่าโปรไฟล์ส่วนตัวด้านล่าง'
+                      : 'Sign in with Google or personalise your skincare profile below'}
+                </p>
+                {activeEmail && (
                   <p className="text-[11px] text-[var(--muted)] truncate">{activeEmail}</p>
-                  {activeLocalAccount?.defaultAddress && (
-                    <p className="text-[10.5px] text-[var(--muted)] truncate inline-flex items-center gap-1 mt-0.5">
-                      <MapPin className="w-3 h-3 shrink-0" style={{ color: accentHex }} />
-                      <span className="truncate">{activeLocalAccount.defaultAddress}</span>
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                {!user && (
-                  <button
-                    type="button"
-                    onClick={onSignIn}
-                    className="px-3 py-1.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-opacity hover:opacity-90"
-                    style={{ backgroundColor: accentHex, color: accentTextHex }}
-                  >
-                    <LogIn className="w-3 h-3" />
-                    <span>{lang === 'th' ? 'เชื่อม Google' : 'Sync Google'}</span>
-                  </button>
                 )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {!user && (
+                <button
+                  type="button"
+                  disabled={isSigningIn}
+                  onClick={onSignIn}
+                  className="luxury-3d-pill px-3.5 py-1.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-60"
+                  style={{ backgroundColor: accentHex, color: accentTextHex }}
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>
+                    {isSigningIn
+                      ? lang === 'th'
+                        ? 'กำลังเชื่อมต่อ...'
+                        : 'Connecting...'
+                      : lang === 'th'
+                        ? 'เข้าสู่ระบบด้วย Google'
+                        : 'Continue with Google'}
+                  </span>
+                </button>
+              )}
+              {hasConnectedProfile && (
                 <button
                   type="button"
                   onClick={() => {
@@ -257,92 +358,43 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
                   <LogOut className="w-3 h-3" />
                   <span>{t.signOutBtn}</span>
                 </button>
-              </div>
-            </div>
-          ) : (
-            <div className="p-4 sm:p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <p className="text-xs font-semibold text-[var(--ink)] flex items-center gap-1.5">
-                    <History className="w-4 h-4" style={{ color: accentHex }} />
-                    <span>
-                      {lang === 'th'
-                        ? 'เชื่อมต่อบัญชีเพื่อบันทึกประวัติและติดตามคำสั่งซื้อ'
-                        : 'Connect an Account to Track Orders & Paid Status'}
-                    </span>
-                  </p>
-                  <p className="text-[11px] text-[var(--muted)] leading-relaxed">
-                    {t.historySignInPrompt}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={isSigningIn}
-                  onClick={onSignIn}
-                  className="luxury-3d-pill inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-60 shrink-0"
-                  style={{ backgroundColor: accentHex, color: accentTextHex }}
-                >
-                  <LogIn className="w-3.5 h-3.5" />
-                  <span>
-                    {isSigningIn
-                      ? lang === 'th'
-                        ? 'กำลังเชื่อมต่อ Google...'
-                        : 'Connecting Google...'
-                      : `${t.signInBtn} Google`}
-                  </span>
-                </button>
-              </div>
-              {authError && (
-                <div
-                  role="alert"
-                  className="px-3 py-2 rounded-xl border border-amber-500/35 bg-amber-500/10 text-[11px] text-[var(--ink)] leading-relaxed"
-                >
-                  {authError}
-                </div>
               )}
+            </div>
+          </div>
 
-              {/* Instant Local Collector Account Creation */}
-              <form
-                onSubmit={handleLocalCreateSubmit}
-                className="pt-3 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-12 gap-2"
-              >
-                <input
-                  type="text"
-                  value={localNameInput}
-                  onChange={(e) => setLocalNameInput(e.target.value)}
-                  placeholder={lang === 'th' ? 'ชื่อลูกค้า (เช่น อาชาวี)' : 'Collector Name (e.g. Archawee)'}
-                  className="sm:col-span-4 px-3 py-2 text-xs rounded-lg bg-[var(--surface-card)] border border-[var(--border)] text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
-                />
-                <input
-                  type="email"
-                  value={localEmailInput}
-                  onChange={(e) => {
-                    setFormError(null);
-                    setLocalEmailInput(e.target.value);
-                  }}
-                  placeholder={lang === 'th' ? 'อีเมลสำหรับติดตามพัสดุ' : 'Email for order tracking'}
-                  className="sm:col-span-5 px-3 py-2 text-xs rounded-lg bg-[var(--surface-card)] border border-[var(--border)] text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="sm:col-span-3 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface-card)] hover:border-[var(--ink)]/35 text-xs font-semibold text-[var(--ink)] inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <UserPlus className="w-3.5 h-3.5" style={{ color: accentHex }} />
-                  <span>{lang === 'th' ? 'บันทึกโปรไฟล์' : 'Save Profile'}</span>
-                </button>
-              </form>
-              {formError && <p className="text-[11px] text-red-500 font-medium">{formError}</p>}
+          {authError && (
+            <div
+              role="alert"
+              className="px-3.5 py-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 text-xs text-[var(--ink)] leading-relaxed"
+            >
+              {authError}
             </div>
           )}
 
-          {/* Tabs: Orders & Tracking | Viewed Formulas | Local Accounts Directory */}
+          {/* Clean 3-Tab Navigation: Profile & Privacy | Orders | Recently Viewed */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="grid grid-cols-3 gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] flex-1 min-w-0">
               <button
                 type="button"
+                data-testid="account-tab-profile"
+                onClick={() => setTab('profile')}
+                className="py-1.5 px-2.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                style={{
+                  backgroundColor: tab === 'profile' ? accentHex : 'transparent',
+                  color: tab === 'profile' ? accentTextHex : 'var(--muted)',
+                }}
+              >
+                <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">
+                  {lang === 'th' ? 'โปรไฟล์ & สิทธิ์ข้อมูล' : 'Profile & Privacy'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="account-tab-orders"
                 onClick={() => setTab('orders')}
-                className="py-1.5 px-2.5 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                className="py-1.5 px-2.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 style={{
                   backgroundColor: tab === 'orders' ? accentHex : 'transparent',
                   color: tab === 'orders' ? accentTextHex : 'var(--muted)',
@@ -353,10 +405,12 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
                   {t.historyOrdersTab} ({orderItems.length})
                 </span>
               </button>
+
               <button
                 type="button"
+                data-testid="account-tab-viewed"
                 onClick={() => setTab('viewed')}
-                className="py-1.5 px-2.5 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                className="py-1.5 px-2.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 style={{
                   backgroundColor: tab === 'viewed' ? accentHex : 'transparent',
                   color: tab === 'viewed' ? accentTextHex : 'var(--muted)',
@@ -367,27 +421,13 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
                   {t.historyViewedTab} ({historyItems.length})
                 </span>
               </button>
-              <button
-                type="button"
-                onClick={() => setTab('accounts')}
-                className="py-1.5 px-2.5 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-                style={{
-                  backgroundColor: tab === 'accounts' ? accentHex : 'transparent',
-                  color: tab === 'accounts' ? accentTextHex : 'var(--muted)',
-                }}
-              >
-                <UserCheck className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">
-                  {lang === 'th' ? 'บัญชีที่บันทึก' : 'Accounts'} ({localAccounts.length})
-                </span>
-              </button>
             </div>
 
             {tab === 'viewed' && historyItems.length > 0 && (
               <button
                 type="button"
                 onClick={onClearHistory}
-                className="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[11px] font-medium text-[var(--muted)] hover:text-red-500 inline-flex items-center gap-1 cursor-pointer shrink-0"
+                className="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[11px] font-medium text-[var(--muted)] hover:text-red-600 inline-flex items-center gap-1 cursor-pointer shrink-0"
               >
                 <Trash2 className="w-3 h-3" />
                 <span>{t.historyClearBtn}</span>
@@ -410,99 +450,290 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
             )}
           </div>
 
-          {tab === 'accounts' ? (
-            <div className="space-y-3">
+          {tab === 'profile' ? (
+            <div className="space-y-4">
+              {/* Profile Setup Form: Feminine Generated Avatar Picker + Name + Email + DOB */}
               <form
-                onSubmit={handleLocalCreateSubmit}
-                className="p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] grid grid-cols-1 sm:grid-cols-12 gap-2"
+                onSubmit={handleProfileSave}
+                className="p-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/75 space-y-4"
               >
-                <input
-                  type="text"
-                  value={localNameInput}
-                  onChange={(e) => setLocalNameInput(e.target.value)}
-                  placeholder={lang === 'th' ? 'เพิ่มชื่อบัญชีใหม่' : 'New account name'}
-                  className="sm:col-span-4 px-3 py-1.5 text-xs rounded-lg bg-[var(--surface-card)] border border-[var(--border)] text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
-                />
-                <input
-                  type="email"
-                  value={localEmailInput}
-                  onChange={(e) => {
-                    setFormError(null);
-                    setLocalEmailInput(e.target.value);
-                  }}
-                  placeholder="you@gentlebubble.com"
-                  className="sm:col-span-5 px-3 py-1.5 text-xs rounded-lg bg-[var(--surface-card)] border border-[var(--border)] text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="sm:col-span-3 px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
-                  style={{ backgroundColor: accentHex, color: accentTextHex }}
-                >
-                  <UserPlus className="w-3.5 h-3.5" />
-                  <span>{lang === 'th' ? 'เพิ่ม/สลับ' : 'Add / Switch'}</span>
-                </button>
-              </form>
-              {formError && <p className="text-[11px] text-red-500 font-medium">{formError}</p>}
-
-              {localAccounts.length === 0 ? (
-                <p className="py-8 text-center text-xs text-[var(--muted)]">
-                  {lang === 'th'
-                    ? 'ยังไม่มีบัญชีที่บันทึกไว้บนอุปกรณ์นี้'
-                    : 'No local collector accounts saved on this device yet.'}
-                </p>
-              ) : (
+                {/* Generated Avatar Picker */}
                 <div className="space-y-2">
-                  {localAccounts.map((acct) => {
-                    const isActive =
-                      activeLocalAccount?.accountId === acct.accountId ||
-                      (user?.email && user.email.toLowerCase() === acct.email.toLowerCase());
-                    return (
-                      <div
-                        key={acct.accountId}
-                        className="p-3 rounded-xl border bg-[var(--surface)] flex items-center justify-between gap-3"
-                        style={{
-                          borderColor: isActive ? accentHex : 'var(--border)',
-                        }}
-                      >
-                        <div className="min-w-0 space-y-0.5">
-                          <div className="flex items-center gap-2">
-                            <p className="text-xs font-semibold text-[var(--ink)] truncate">
-                              {acct.displayName}
-                            </p>
-                            {isActive && (
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-[var(--ink)]">
+                      {lang === 'th'
+                        ? 'เลือกภาพโปรไฟล์สไตล์พฤกษศาสตร์ของคุณ'
+                        : 'Choose Your Botanical Portrait Avatar'}
+                    </p>
+                    <span className="text-[10.5px] text-[var(--muted)]">
+                      {lang === 'th'
+                        ? getFeminineAvatarById(selectedAvatarId).nameTh
+                        : getFeminineAvatarById(selectedAvatarId).nameEn}
+                    </span>
+                  </div>
+
+                  <div
+                    role="radiogroup"
+                    aria-label={lang === 'th' ? 'เลือกภาพโปรไฟล์' : 'Choose profile avatar'}
+                    className="grid grid-cols-3 sm:grid-cols-6 gap-2"
+                  >
+                    {FEMININE_AVATAR_STYLES.map((style) => {
+                      const selected = selectedAvatarId === style.id;
+                      return (
+                        <button
+                          key={style.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          data-testid={`avatar-style-${style.id}`}
+                          onClick={() => setSelectedAvatarId(style.id)}
+                          className="group relative flex flex-col items-center gap-1 p-1.5 rounded-2xl border bg-[var(--surface-card)] transition-all cursor-pointer"
+                          style={{
+                            borderColor: selected ? accentHex : 'var(--border)',
+                            boxShadow: selected ? `0 0 0 2px ${accentHex}44` : undefined,
+                          }}
+                        >
+                          <div className="relative w-12 h-12 rounded-full overflow-hidden">
+                            <img
+                              src={style.svgDataUri}
+                              alt={lang === 'th' ? style.nameTh : style.nameEn}
+                              className="w-full h-full object-cover"
+                            />
+                            {selected && (
                               <span
-                                className="px-1.5 py-0.5 rounded text-[9.5px] font-bold uppercase"
-                                style={{ backgroundColor: 'var(--accent-soft)', color: accentHex }}
+                                className="absolute bottom-0 right-0 w-4 h-4 rounded-full flex items-center justify-center shadow"
+                                style={{ backgroundColor: accentHex, color: accentTextHex }}
                               >
-                                {lang === 'th' ? 'ใช้งานอยู่' : 'Active'}
+                                <Check className="w-2.5 h-2.5" />
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-[var(--muted)] truncate">{acct.email}</p>
-                          {acct.defaultAddress && (
-                            <p className="text-[10.5px] text-[var(--muted)] truncate">
-                              {acct.defaultAddress}
-                            </p>
-                          )}
-                        </div>
-
-                        {!isActive && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onSwitchLocalAccount(acct.accountId);
-                              setTab('orders');
-                            }}
-                            className="px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] hover:border-[var(--ink)]/35 text-[11px] font-semibold text-[var(--ink)] cursor-pointer shrink-0"
-                          >
-                            {lang === 'th' ? 'สลับใช้บัญชี' : 'Switch'}
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
+                          <span className="text-[9.5px] font-medium text-[var(--ink)] truncate max-w-full">
+                            {lang === 'th' ? style.nameTh : style.nameEn.split(' ')[0]}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              )}
+
+                {/* Personal Details + Date of Birth */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      htmlFor="profile-display-name"
+                      className="block text-[11px] font-semibold text-[var(--ink)] mb-1"
+                    >
+                      {lang === 'th' ? 'ชื่อที่แสดงในโปรไฟล์' : 'Your Name'}
+                    </label>
+                    <input
+                      id="profile-display-name"
+                      type="text"
+                      value={profileName}
+                      onChange={(e) => setProfileName(e.target.value)}
+                      placeholder={lang === 'th' ? 'เช่น คุณอาชาวี' : 'e.g. Archawee'}
+                      className="w-full px-3 py-2 text-xs rounded-xl bg-[var(--surface-card)] border border-[var(--border)] text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--ink)]/40"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="profile-email"
+                      className="block text-[11px] font-semibold text-[var(--ink)] mb-1"
+                    >
+                      {lang === 'th' ? 'อีเมลของคุณ' : 'Email Address'}
+                    </label>
+                    <input
+                      id="profile-email"
+                      type="email"
+                      value={profileEmail}
+                      onChange={(e) => {
+                        setFormError(null);
+                        setProfileEmail(e.target.value);
+                      }}
+                      placeholder="you@gentlebubblebyar.com"
+                      className="w-full px-3 py-2 text-xs rounded-xl bg-[var(--surface-card)] border border-[var(--border)] text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--ink)]/40"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="profile-dob"
+                      className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ink)] mb-1"
+                    >
+                      <Calendar className="w-3.5 h-3.5" style={{ color: accentHex }} />
+                      <span>
+                        {lang === 'th'
+                          ? 'วันเกิดของคุณ (ไม่บังคับ · รับของขวัญพิเศษเดือนเกิด)'
+                          : 'Date of Birth (Optional · For Complimentary Birthday Treats)'}
+                      </span>
+                    </label>
+                    <input
+                      id="profile-dob"
+                      data-testid="profile-dob-input"
+                      type="date"
+                      max={new Date().toISOString().slice(0, 10)}
+                      value={dateOfBirth}
+                      onChange={(e) => {
+                        setFormError(null);
+                        setDateOfBirth(e.target.value);
+                      }}
+                      className="w-full sm:max-w-[240px] px-3 py-2 text-xs rounded-xl bg-[var(--surface-card)] border border-[var(--border)] text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]/40"
+                    />
+                    <p className="mt-1.5 text-[10.5px] text-[var(--muted)] flex items-start gap-1.5 leading-relaxed">
+                      <Lock className="w-3 h-3 mt-0.5 shrink-0" style={{ color: accentHex }} />
+                      <span>
+                        {lang === 'th'
+                          ? 'ข้อมูลวันเกิดเก็บเป็นความลับเฉพาะคุณ เพื่อมอบสิทธิพิเศษในเดือนเกิดเท่านั้น และจะไม่นำไปเปิดเผยหรือจำหน่ายต่อบุคคลภายนอก'
+                          : 'Private to your account — used solely to celebrate your birthday month with thoughtful skincare gifts, and never shared or sold.'}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                {formError && (
+                  <p role="alert" className="text-xs text-red-600 font-medium">
+                    {formError}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <button
+                    type="submit"
+                    data-testid="save-profile-btn"
+                    className="luxury-3d-pill px-5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-opacity hover:opacity-90"
+                    style={{ backgroundColor: accentHex, color: accentTextHex }}
+                  >
+                    {profileSavedToast ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>{lang === 'th' ? 'บันทึกโปรไฟล์แล้วค่ะ' : 'Profile Saved'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="w-3.5 h-3.5" />
+                        <span>{lang === 'th' ? 'บันทึกโปรไฟล์ของคุณ' : 'Save My Profile'}</span>
+                      </>
+                    )}
+                  </button>
+
+                  {localAccounts.length > 1 && (
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {localAccounts.slice(0, 3).map((acct) => {
+                        const isActive = activeLocalAccount?.accountId === acct.accountId;
+                        if (isActive) return null;
+                        return (
+                          <button
+                            key={acct.accountId}
+                            type="button"
+                            onClick={() => onSwitchLocalAccount(acct.accountId)}
+                            className="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--surface-card)] text-[10.5px] font-medium text-[var(--ink)] hover:border-[var(--ink)]/35 cursor-pointer"
+                          >
+                            {lang === 'th' ? `สลับเป็น ${acct.displayName}` : `Switch to ${acct.displayName}`}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </form>
+
+              {/* Privacy & Data Controls: Download My Data + Delete My Account */}
+              <div
+                data-testid="privacy-data-section"
+                className="p-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/75 space-y-3"
+              >
+                <div className="space-y-0.5">
+                  <p
+                    className="text-[11px] font-semibold tracking-[0.14em] uppercase inline-flex items-center gap-1.5"
+                    style={{ color: accentHex }}
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>{lang === 'th' ? 'ความเป็นส่วนตัวและข้อมูลของคุณ' : 'Privacy & Your Data'}</span>
+                  </p>
+                  <p className="text-xs text-[var(--muted)] leading-relaxed">
+                    {lang === 'th'
+                      ? 'คุณเป็นเจ้าของข้อมูลของคุณเสมอ สามารถดาวน์โหลดสรุปโปรไฟล์และประวัติ หรือลบบัญชีของคุณได้ทุกเมื่อ'
+                      : 'Your personal details always belong to you. Download a copy of your profile and ritual history or close your account anytime.'}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    data-testid="download-my-data-btn"
+                    onClick={handleDownloadMyData}
+                    className="luxury-3d-pill px-4 py-2 rounded-full border border-[var(--border)] bg-[var(--surface-card)] hover:border-[var(--ink)]/35 text-xs font-semibold text-[var(--ink)] inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    {dataDownloadedToast ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>{lang === 'th' ? 'ดาวน์โหลดไฟล์ข้อมูลแล้ว' : 'Data Summary Downloaded'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-3.5 h-3.5" style={{ color: accentHex }} />
+                        <span>{lang === 'th' ? 'ดาวน์โหลดข้อมูลของฉัน' : 'Download My Data'}</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="delete-account-btn"
+                    onClick={() => setShowDeleteConfirm(true)}
+                    className="px-4 py-2 rounded-full border border-red-400/45 bg-red-500/8 hover:bg-red-500/14 text-xs font-semibold text-red-700 dark:text-red-300 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{lang === 'th' ? 'ลบบัญชีของฉัน' : 'Delete My Account'}</span>
+                  </button>
+                </div>
+
+                {/* Inline Confirmation Modal for Delete My Account */}
+                {showDeleteConfirm && (
+                  <div
+                    role="alertdialog"
+                    aria-modal="true"
+                    data-testid="delete-account-confirm-dialog"
+                    aria-label={lang === 'th' ? 'ยืนยันการลบบัญชี' : 'Confirm account deletion'}
+                    className="p-3.5 rounded-xl border border-red-400/45 bg-[var(--surface-card)] space-y-2.5 shadow-md"
+                  >
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                      <div className="space-y-1">
+                        <p className="text-xs font-semibold text-[var(--ink)]">
+                          {lang === 'th'
+                            ? 'ยืนยันการลบบัญชีและข้อมูลส่วนตัวทั้งหมด?'
+                            : 'Are you sure you would like to delete your account?'}
+                        </p>
+                        <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+                          {lang === 'th'
+                            ? 'การดำเนินการนี้จะลบโปรไฟล์ วันเกิด ประวัติการเข้าชม และคำสั่งซื้อที่บันทึกไว้บนอุปกรณ์นี้อย่างถาวร คุณสามารถดาวน์โหลดข้อมูลเก็บไว้ก่อนได้'
+                            : 'This will permanently remove your saved profile, birthday, viewed rituals, and saved order records from this device. You may download a copy first.'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowDeleteConfirm(false)}
+                        className="px-3.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] text-xs font-medium text-[var(--ink)] cursor-pointer"
+                      >
+                        {lang === 'th' ? 'ยกเลิก' : 'Keep My Account'}
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="confirm-delete-account-btn"
+                        onClick={handleConfirmDeleteAccount}
+                        className="px-3.5 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer"
+                      >
+                        {lang === 'th' ? 'ยืนยันลบบัญชีถาวร' : 'Yes, Delete Permanently'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           ) : tab === 'viewed' ? (
             historyItems.length === 0 ? (
@@ -574,11 +805,11 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 space-y-0.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-[var(--ink)] tabular-figures">
+                          <span className="text-xs font-bold text-[var(--ink)] tabular-figures">
                             #{ord.orderNumber}
                           </span>
                           <span
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border"
                             style={{
                               backgroundColor: payBadge.bg,
                               color: payBadge.fg,
@@ -593,8 +824,7 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
                           {summaryTitle}
                         </p>
                         <p className="text-[11px] text-[var(--muted)]">
-                          {ord.paymentMethod}
-                          {ord.paymentReference ? ` · ${ord.paymentReference}` : ''} ·{' '}
+                          {ord.paymentMethod} ·{' '}
                           {new Date(ord.createdAtMs).toLocaleDateString(
                             lang === 'th' ? 'th-TH' : 'en-US',
                           )}
@@ -609,7 +839,6 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
                       </span>
                     </div>
 
-                    {/* 6-Stage Production & Delivery Progress Tracker */}
                     <div className="pt-2 border-t border-[var(--border)] space-y-2">
                       <div className="flex items-center justify-between text-[10.5px]">
                         <span className="font-semibold text-[var(--ink)] inline-flex items-center gap-1">
@@ -624,7 +853,7 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
                               : `Stage: ${ORDER_STAGES[stageIndex].labelEn}`}
                           </span>
                         </span>
-                        <span className="font-mono text-[10px] text-[var(--muted)]">
+                        <span className="text-[10px] text-[var(--muted)] tabular-figures">
                           {stageIndex + 1} / {ORDER_STAGES.length}
                         </span>
                       </div>
@@ -662,7 +891,7 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
                             <span className="truncate">{ord.shippingAddress}</span>
                           </span>
                           {ord.trackingCode ? (
-                            <span className="inline-flex items-center gap-1 font-mono font-semibold text-[var(--ink)] bg-[var(--surface-card)] px-2 py-0.5 rounded border border-[var(--border)] shrink-0">
+                            <span className="inline-flex items-center gap-1 font-semibold text-[var(--ink)] bg-[var(--surface-card)] px-2 py-0.5 rounded-full border border-[var(--border)] shrink-0">
                               <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                               <span>
                                 {ord.carrier ? `${ord.carrier}: ` : ''}
@@ -670,8 +899,8 @@ export const AccountHistoryModal: React.FC<AccountHistoryModalProps> = ({
                               </span>
                             </span>
                           ) : (
-                            <span className="font-mono text-[10px] shrink-0">
-                              {ord.carrier || 'GentleBubble White-Glove Express'}
+                            <span className="text-[10px] shrink-0">
+                              {ord.carrier || 'GentleBubble Boutique Courier'}
                             </span>
                           )}
                         </div>

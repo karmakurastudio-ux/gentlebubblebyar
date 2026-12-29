@@ -113,24 +113,29 @@ const LuxuryDuoCard: React.FC<LuxuryDuoCardProps> = memo(({
           borderColor: 'var(--border)',
         }}
       >
-        <div
-          onClick={onOpenPodium}
-          className="relative aspect-square w-full overflow-hidden bg-[var(--surface)] cursor-pointer"
-        >
+        <div className="relative aspect-square w-full overflow-hidden bg-[var(--surface)]">
           <ResilientImage
             src={soap.imageUrl}
             alt={soap.imageAlt}
+            width={480}
+            height={480}
             fallbackTitle={display.name}
             fallbackGradient={soap.fallbackGradient}
-            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.024]"
+            hoverZoom
+            className="w-full h-full object-cover"
+          />
+          <button
+            type="button"
+            onClick={onOpenPodium}
+            aria-label={`${t.inspectBtn}: ${display.name}`}
+            className="absolute inset-0 z-[25] bg-transparent cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-white"
           />
           <SoapSideEmblems badges={getSoapSideBadges(soap)} />
 
           {onZoomImage && (
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
+              onClick={() => {
                 onZoomImage({
                   src: soap.imageUrl,
                   alt: soap.imageAlt,
@@ -142,7 +147,7 @@ const LuxuryDuoCard: React.FC<LuxuryDuoCardProps> = memo(({
               aria-label={`${t.zoom4kLabel} ${display.name}`}
               className="absolute top-2.5 right-2.5 z-30 px-2 h-7 rounded-full bg-black/65 hover:bg-black/85 text-white text-[10px] font-bold inline-flex items-center gap-1 border border-white/25 backdrop-blur-sm transition-colors cursor-pointer"
             >
-              <ZoomIn className="w-3 h-3" />
+              <ZoomIn className="w-3 h-3" aria-hidden="true" />
               <span>4K</span>
             </button>
           )}
@@ -152,7 +157,7 @@ const LuxuryDuoCard: React.FC<LuxuryDuoCardProps> = memo(({
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/85 via-black/40 to-transparent z-20"
           />
-          <div className="absolute inset-x-0 bottom-0 z-30 p-3.5 text-white space-y-1">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 p-3.5 text-white space-y-1">
             <div className="flex items-center justify-between gap-2 text-[10.5px] text-white/90">
               <span className="inline-flex items-center gap-1 font-medium truncate">
                 <span className="tabular-figures font-semibold">{soap.editionNumber}</span>
@@ -234,10 +239,12 @@ const LuxuryDuoCard: React.FC<LuxuryDuoCardProps> = memo(({
                 <button
                   type="button"
                   onClick={onToggleWishlist}
-                  aria-label={isWishlisted ? t.favRemove : t.favAdd}
+                  aria-pressed={isWishlisted}
+                  aria-label={`${isWishlisted ? t.favRemove : t.favAdd}: ${display.name}`}
                   className="w-9 h-9 sm:w-8 sm:h-8 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] flex items-center justify-center hover:border-[var(--ink)]/30 transition-colors cursor-pointer"
                 >
                   <Heart
+                    aria-hidden="true"
                     className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-rose-500 text-rose-500' : 'text-[var(--ink)]'}`}
                   />
                 </button>
@@ -249,10 +256,10 @@ const LuxuryDuoCard: React.FC<LuxuryDuoCardProps> = memo(({
                 <button
                   type="button"
                   onClick={() => onStepQty(-1)}
-                  aria-label="-"
+                  aria-label={`Decrease quantity for ${display.name}`}
                   className="w-6 h-full flex items-center justify-center text-[var(--ink)] cursor-pointer"
                 >
-                  <Minus className="w-3 h-3" />
+                  <Minus className="w-3 h-3" aria-hidden="true" />
                 </button>
                 <span className="px-1.5 text-xs font-medium tabular-figures text-[var(--ink)]">
                   {qty}
@@ -260,16 +267,17 @@ const LuxuryDuoCard: React.FC<LuxuryDuoCardProps> = memo(({
                 <button
                   type="button"
                   onClick={() => onStepQty(1)}
-                  aria-label="+"
+                  aria-label={`Increase quantity for ${display.name}`}
                   className="w-6 h-full flex items-center justify-center text-[var(--ink)] cursor-pointer"
                 >
-                  <Plus className="w-3 h-3" />
+                  <Plus className="w-3 h-3" aria-hidden="true" />
                 </button>
               </div>
 
               <button
                 type="button"
                 onClick={onAdd}
+                aria-label={`${t.reserveBtn} ${display.name} — ${formatThb(unitPrice * qty)}`}
                 className="luxury-3d-pill flex-1 h-9 sm:h-8 px-3 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90 cursor-pointer whitespace-nowrap"
                 style={{
                   backgroundColor: 'var(--accent)',
@@ -278,7 +286,7 @@ const LuxuryDuoCard: React.FC<LuxuryDuoCardProps> = memo(({
               >
                 {justAdded ? (
                   <>
-                    <Check className="w-3.5 h-3.5" />
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{t.reservedBtn}</span>
                   </>
                 ) : (
@@ -389,7 +397,7 @@ export const TopTenDuosSection: React.FC<TopTenDuosSectionProps> = memo(({
       lang === 'th'
         ? `บวบธรรมชาติ 1 ชิ้น + ${candleName}`
         : `1 Natural Loofah + ${candleName}`,
-      'TV SHOWROOM RESERVE',
+      'GENTLEBUBBLE BY AR',
       box.imageUrl,
     );
     setAddedBoxId(box.id);
@@ -583,6 +591,10 @@ export const TopTenDuosSection: React.FC<TopTenDuosSectionProps> = memo(({
                     <img
                       src={box.imageUrl}
                       alt={cDisplay.name}
+                      width={80}
+                      height={80}
+                      loading="lazy"
+                      decoding="async"
                       className="w-20 h-20 rounded-xl object-cover border border-[var(--border)] shrink-0"
                     />
                     <div className="min-w-0 flex-1 space-y-1">

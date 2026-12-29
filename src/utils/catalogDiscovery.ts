@@ -1,0 +1,136 @@
+export type SkinConcernFilter =
+  | 'all'
+  | 'brightening'
+  | 'hydrating'
+  | 'exfoliating'
+  | 'calming';
+
+export type ScentMoodFilter =
+  | 'all'
+  | 'floral'
+  | 'gourmand'
+  | 'citrus-tea'
+  | 'herbal-mineral';
+
+export type CatalogKindFilter = 'all' | 'soap' | 'bath-bomb';
+
+export interface DiscoveryCatalogItem {
+  id: string;
+  kind: 'soap' | 'bath-bomb';
+  line: 'dark' | 'bright' | 'holiday';
+  nameEn: string;
+  nameTh: string;
+  subtitleEn: string;
+  subtitleTh: string;
+  scentText: string;
+  benefitText: string;
+  ingredientsText: string;
+  priceThb: number;
+  imageUrl: string;
+  fallbackGradient: string;
+  concerns: Exclude<SkinConcernFilter, 'all'>[];
+  moods: Exclude<ScentMoodFilter, 'all'>[];
+}
+
+export interface DiscoveryFilterCriteria {
+  query: string;
+  skinConcern: SkinConcernFilter;
+  scentMood: ScentMoodFilter;
+  kind: CatalogKindFilter;
+}
+
+const CONCERN_PATTERNS: Record<Exclude<SkinConcernFilter, 'all'>, RegExp> = {
+  brightening:
+    /bright|vit[-\s]?c|vitamin\s*c|niacinamide|radiance|glow|resveratrol|wine|pomegranate|strawberry|mango|kojic|saffron|gold|ขาว|กระจ่างใส|วิตามินซี|เปล่งปลั่ง|ลดหมองคล้ำ/i,
+  hydrating:
+    /hydrat|moistur|barrier|milk|camel|goat|honey|oat|tremella|hyaluronic|shea|banana|yam|ceramide|cream|นุ่มชุ่มชื้น|เกราะป้องกันผิว|น้ำนม|น้ำผึ้ง|ชุ่มชื้น|อ่อนนุ่ม/i,
+  exfoliating:
+    /exfoliat|detox|purif|charcoal|salt|dead\s*sea|kelp|seaweed|coffee|espresso|konjac|clay|polish|mineral|ผลัดเซลล์|ดีท็อกซ์|เกลือ|ถ่าน|กาแฟ|สาหร่าย|สครับ/i,
+  calming:
+    /calm|sooth|sensitive|lavender|rose|chamomile|vetiver|matcha|ginseng|shiitake|epsom|relax|ปลอบประโลม|ผ่อนคลาย|อ่อนโยน|ผิวแพ้ง่าย|กุหลาบ|มัทฉะ|โสม|ลาเวนเดอร์/i,
+};
+
+const MOOD_PATTERNS: Record<Exclude<ScentMoodFilter, 'all'>, RegExp> = {
+  floral:
+    /rose|jasmine|petal|blossom|orchid|lavender|neroli|champagne|floral|lotus|กุหลาบ|มะลิ|ดอกไม้|ลาเวนเดอร์|แชมเปญ|บัว/i,
+  gourmand:
+    /cacao|choco|vanilla|honey|milk|banana|coffee|espresso|plum|wine|berry|strawberry|amber|caramel|โกโก้|ช็อกโกแลต|วานิลลา|น้ำผึ้ง|กาแฟ|ไวน์|สตรอว์เบอร์รี|อำพัน/i,
+  'citrus-tea':
+    /citrus|mango|mandarin|orange|bergamot|yuzu|matcha|green\s*tea|white\s*tea|lemongrass|lemon|mint|มะม่วง|ส้ม|ซิตรัส|มัทฉะ|ชาเขียว|ชาขาว|ตะไคร้/i,
+  'herbal-mineral':
+    /vetiver|ginseng|kelp|seaweed|dead\s*sea|salt|epsom|shiitake|garlic|herbal|mineral|wood|sage|โสม|สาหร่าย|เกลือ|แร่ธาตุ|สมุนไพร|เห็ด|หญ้าแฝก|ทะเล/i,
+};
+
+export function classifySkinConcerns(text: string): Exclude<SkinConcernFilter, 'all'>[] {
+  const matched: Exclude<SkinConcernFilter, 'all'>[] = [];
+  (Object.keys(CONCERN_PATTERNS) as Array<Exclude<SkinConcernFilter, 'all'>>).forEach((key) => {
+    if (CONCERN_PATTERNS[key].test(text)) {
+      matched.push(key);
+    }
+  });
+  return matched.length > 0 ? matched : ['hydrating'];
+}
+
+export function classifyScentMoods(text: string): Exclude<ScentMoodFilter, 'all'>[] {
+  const matched: Exclude<ScentMoodFilter, 'all'>[] = [];
+  (Object.keys(MOOD_PATTERNS) as Array<Exclude<ScentMoodFilter, 'all'>>).forEach((key) => {
+    if (MOOD_PATTERNS[key].test(text)) {
+      matched.push(key);
+    }
+  });
+  return matched.length > 0 ? matched : ['herbal-mineral'];
+}
+
+export function filterDiscoveryItems(
+  items: readonly DiscoveryCatalogItem[],
+  criteria: DiscoveryFilterCriteria,
+): DiscoveryCatalogItem[] {
+  const tokens = criteria.query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  return items.filter((item) => {
+    if (criteria.kind !== 'all' && item.kind !== criteria.kind) {
+      return false;
+    }
+
+    if (criteria.skinConcern !== 'all' && !item.concerns.includes(criteria.skinConcern)) {
+      return false;
+    }
+
+    if (criteria.scentMood !== 'all' && !item.moods.includes(criteria.scentMood)) {
+      return false;
+    }
+
+    if (tokens.length === 0) {
+      return true;
+    }
+
+    const haystack = [
+      item.nameEn,
+      item.nameTh,
+      item.subtitleEn,
+      item.subtitleTh,
+      item.scentText,
+      item.benefitText,
+      item.ingredientsText,
+      item.line,
+      item.kind === 'bath-bomb' ? 'bath bomb mineral soak บาธบอมบ์' : 'soap bar สบู่',
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    return tokens.every((token) => haystack.includes(token));
+  });
+}
+
+export function hasActiveDiscoveryFilters(criteria: DiscoveryFilterCriteria): boolean {
+  return (
+    criteria.query.trim().length > 0 ||
+    criteria.skinConcern !== 'all' ||
+    criteria.scentMood !== 'all' ||
+    criteria.kind !== 'all'
+  );
+}

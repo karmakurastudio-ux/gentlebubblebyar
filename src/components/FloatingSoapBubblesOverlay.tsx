@@ -228,7 +228,7 @@ export const FloatingSoapBubblesOverlay: React.FC = React.memo(() => {
     <div
       aria-hidden="true"
       data-testid="floating-bubbles-layer"
-      className="pointer-events-none fixed inset-0 z-[1] overflow-hidden select-none"
+      className="hidden md:block pointer-events-none fixed inset-0 z-[1] overflow-hidden select-none opacity-45"
     >
       {visibleBubbles.map((bubble) => {
         const isPopped = Boolean(poppedIds[bubble.id]);
