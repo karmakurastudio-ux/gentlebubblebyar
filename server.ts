@@ -623,23 +623,23 @@ async function createAppServer() {
       headlineEn: 'Warm Comfort Meets Luminous Silk',
       headlineTh: 'สัมผัสฟองนุ่มดุจเมฆและกลิ่นหอมโอบกอดใจ',
       summaryEn:
-        'Thirty 50/50 bars uniting translucent 24k gold-leaf crystal gel with whipped botanical butter—carved to gently polish tired skin and leave a lingering sense of quiet calm.',
+        'Thirty hand-poured botanical bars uniting glowing 24K gold-leaf crystal with velvety whipped butter—carved to gently polish tired skin and leave a lingering sense of quiet calm.',
       summaryTh:
-        'คอลเลกชันสบู่ 50/50 ทั้ง 30 สูตร ผสานเจลคริสตัลใสประดับทองคำเปลว 24K และครีมบัตเตอร์นุ่มละมุน แกะร่องขัดผิวอย่างอ่อนโยนเพื่อคืนความชุ่มชื้นและความสบายใจหลังวันอันยาวนาน',
-      ritualPairingEn: 'Coco Mist 50/50 Bar · Himalayan Pink Salt Bomb · Sunlit Mango 50/50 Candle',
-      ritualPairingTh: 'สบู่ Coco Mist 50/50 · บาธบอมบ์เกลือหิมาลายัน · เทียนหอม 50/50 มะม่วงสุก',
-      moodTagsEn: ['50/50 Crystal & Cream', '24k Gold Leaf', 'Carved Scrub Grooves'],
-      moodTagsTh: ['ครึ่งเจลใสครึ่งครีม 50/50', 'ทองคำเปลว 24K', 'ร่องแกะสลักขัดผิว'],
+        'คอลเลกชันสบู่ทองคำ 24K ทั้ง 30 สูตร ผสานประกายพฤกษาประดับทองคำเปลวแท้และฟองครีมบัตเตอร์นุ่มละมุน แกะร่องขัดผิวอย่างอ่อนโยนเพื่อคืนความชุ่มชื้นและความสบายใจหลังวันอันยาวนาน',
+      ritualPairingEn: 'Coco Mist 24K Gold Bar · Himalayan Pink Salt Bomb · Sunlit Mango Botanical Candle',
+      ritualPairingTh: 'สบู่ทองคำ 24K Coco Mist · บาธบอมบ์เกลือหิมาลายัน · เทียนหอมกลิ่นพฤกษามะม่วงสุก',
+      moodTagsEn: ['Velvet Butter Lather', '24K Gold Leaf', 'Carved Scrub Grooves'],
+      moodTagsTh: ['ฟองบัตเตอร์นุ่มละมุน', 'ทองคำเปลว 24K', 'ร่องแกะสลักขัดผิว'],
     },
     'bath-bombs': {
       headlineEn: 'Unhurried Mineral Soaks Under Soft Glow',
       headlineTh: 'ช่วงเวลาแช่น้ำแร่อุ่น คลายความเหนื่อยล้าสู่ความสงบ',
       summaryEn:
-        'Thirty spiral-grooved spheres dusted with translucent bath salt crystals and 24k gold leaf—melting slowly into silky wine, milk, kelp, and ginseng waters.',
+        'Thirty spiral-grooved spheres dusted with translucent bath salt crystals and 24K gold leaf—melting slowly into silky wine, milk, kelp, and ginseng waters.',
       summaryTh:
         'บาธบอมบ์ร่องเกลียว 30 กลิ่น ประดับผลึกเกลือแร่ใสและทองคำเปลว 24K ค่อยๆ ละลายฟองนุ่มพร้อมสารสกัดไวน์ น้ำนม สาหร่ายเคลป์ และโสมเกาหลี ให้ผิวเนียนนุ่มราวผ้าไหม',
-      ritualPairingEn: 'Reserve Merlot Bath Bomb · Cappuccino Dark Bar · Velvet Cacao 50/50 Candle',
-      ritualPairingTh: 'บาธบอมบ์ Reserve Merlot · สบู่คาปูชิโนดาร์ก · เทียนหอม 50/50 ดาร์กโกโก้',
+      ritualPairingEn: 'Reserve Merlot Bath Bomb · Cappuccino Dark 24K Gold Bar · Velvet Cacao Botanical Candle',
+      ritualPairingTh: 'บาธบอมบ์ Reserve Merlot · สบู่ทองคำ 24K คาปูชิโนดาร์ก · เทียนหอมกลิ่นพฤกษาดาร์กโกโก้',
       moodTagsEn: ['Mineral Salt Crystals', 'Spiral Fast Dissolve', 'Skin-Softening Botanicals'],
       moodTagsTh: ['ผลึกเกลือแร่สปา', 'ร่องเกลียวละลายไว', 'สารสกัดปลอบประโลมผิว'],
     },
@@ -647,25 +647,25 @@ async function createAppServer() {
       headlineEn: 'Sun-Ripened Orchard Joy & Deep Sea Stillness',
       headlineTh: 'ความสดใสจากสวนผลไม้และเกลือแร่ทะเลเดดซี',
       summaryEn:
-        'Bright Alphonso mango Vitamin C jelly, French alpine strawberry cream, and grounding Dead Sea mud & Valrhona dark cacao fused into one effortless morning-to-night ritual.',
+        'Bright Alphonso mango Vitamin C jelly, French alpine strawberry cream, and grounding Dead Sea mud & Valrhona dark cacao woven into one effortless morning-to-night ritual.',
       summaryTh:
         'ผสานความสดใสของมะม่วงอัลฟองโซ สตรอว์เบอร์รี่ฝรั่งเศส และโคลนทะเลเดดซีคู่ดาร์กช็อกโกแลต เพื่อผลัดผิวให้เปล่งประกายและเติมความผ่อนคลายอย่างสมดุล',
-      ritualPairingEn: 'Mangifera Lumina (5% Vit-C) · Abyssal Dead Sea Mud · Sunlit Mango Candle',
-      ritualPairingTh: 'สบู่มะม่วง Mangifera Lumina · โคลนเดดซีดาร์กช็อกโก · เทียนหอมมะม่วงสุก',
+      ritualPairingEn: 'Mangifera Lumina (5% Vit-C) · Abyssal Dead Sea Mud · Sunlit Mango Botanical Candle',
+      ritualPairingTh: 'สบู่มะม่วง Mangifera Lumina · โคลนเดดซีดาร์กช็อกโก · เทียนหอมกลิ่นพฤกษามะม่วงสุก',
       moodTagsEn: ['Alphonso Mango Vit-C', 'Mara Strawberry', 'Dead Sea Kelp'],
       moodTagsTh: ['มะม่วงวิตามินซี', 'สตรอว์เบอร์รี่มารา', 'สาหร่ายทะเลเดดซี'],
     },
     'category-2': {
-      headlineEn: 'Vibrant Two-Tone Sanctuary & Complete Library',
-      headlineTh: 'คลังสบู่คู่สีไบรท์ครึ่งใสครึ่งครีมและตำรับครบชุด',
+      headlineEn: 'Sunlit Botanical Colors & Complete Library',
+      headlineTh: 'คลังสบู่ทองคำ 24K คู่สีสดใสและตำรับครบชุด',
       summaryEn:
-        'Explore the complete archive anchored by our five signature Bright Duos—each poured strictly 50% jewel-clear crystal gel with 24k gold and 50% opaque botanical cream butter.',
+        'Explore our complete Bangkok collection anchored by five radiant Bright Duos—pairing luminous 24K gold botanical crystal with velvety whipped organic butter.',
       summaryTh:
-        'สัมผัสบทกวีสีสันของสบู่ Bright Duo 5 คู่สีที่เทผสานฝั่งเจลใสประดับทองคำเปลว 24K คู่กับฝั่งครีมบัตเตอร์เนื้อเนียนนุ่ม พร้อมคอลเลกชันสบู่และบาธบอมบ์ครบชุด',
-      ritualPairingEn: 'Sunlit Honey & Rose Cream 50/50 · White Peach & Mint 50/50 · Marble Quartet Chest',
-      ritualPairingTh: 'สบู่น้ำผึ้งใส & กุหลาบครีม · พีชใส & มินต์ครีม · หีบหินอ่อน 4 ชิ้น',
-      moodTagsEn: ['1 Side Clear · 1 Side Cream', 'Bright Dual-Accents', 'Heirloom Marble Cases'],
-      moodTagsTh: ['ใสครึ่ง · ครีมครึ่ง 50/50', '5 คู่สีไบรท์', 'หีบหินอ่อนแกะสลัก'],
+        'สัมผัสบทกวีสีสันของสบู่คู่สีสดใสทั้ง 5 สูตร ที่ผสานประกายทองคำเปลวแท้ 24K คู่กับฟองครีมบัตเตอร์เนื้อเนียนนุ่ม พร้อมคอลเลกชันสบู่และบาธบอมบ์ครบชุด',
+      ritualPairingEn: 'Sunlit Honey & Rose Cream 24K Gold Bar · White Peach & Mint Bar · Marble Quartet Chest',
+      ritualPairingTh: 'สบู่ทองคำ 24K น้ำผึ้ง & กุหลาบครีม · พีช & มินต์ครีม · หีบหินอ่อน 4 ชิ้น',
+      moodTagsEn: ['Luminous Botanical Crystal', 'Velvet Whipped Butter', 'Heirloom Marble Cases'],
+      moodTagsTh: ['ประกายพฤกษาและฟองนุ่ม', '5 คู่สีสดใส', 'หีบหินอ่อนแกะสลัก'],
     },
   };
 
@@ -685,13 +685,13 @@ async function createAppServer() {
         const prompt = [
           `You are the poetic fragrance & bathing storyteller for GentleBubble by AR in Lad Phrao, Bangkok.`,
           `Write exclusively in natural, warm, emotionally resonant ${targetLangLabel} for women seeking gentle daily self-care.`,
-          `Key craft facts (keep sensory, NO technical/chemical/3D-mold/biotech words, NO pearls, NO diamonds):`,
-          `- Every soap bar is strictly 50% translucent crystal gel with genuine 24k Yellow or Rose Gold leaf and 50% opaque whipped botanical butter carved with scrub grooves and the GentleBubble emblem.`,
+          `Key craft facts (keep sensory, NEVER mention "50/50", "50%", "ครึ่งเจลใสครึ่งครีม", "สบู่ครึ่งใส", technical/chemical/3D-mold/biotech words, pearls, or diamonds):`,
+          `- Every soap bar unites luminous botanical crystal kissed with genuine 24K yellow or rose gold leaf alongside velvety whipped organic butter carved with gentle exfoliating grooves and the GentleBubble emblem.`,
           `- Bath bombs dissolve smoothly with carved spiral grooves and translucent bath salt crystals.`,
-          `- Marble Chest Quartets hold 1 soap bar + 1 bath bomb + 1 matching 50/50 aromatic candle + 1 natural loofah.`,
+          `- Marble Chest Quartets hold 1 24K gold soap bar + 1 bath bomb + 1 botanical scented candle + 1 natural loofah.`,
           `Requested collection focus: "${cleanTopic}". Visitor mood note: "${mood || 'evening calm and luminous silk skin'}".`,
           `Return STRICT JSON only (no markdown fences) with keys:`,
-          `{"headline": "short poetic 4-8 word title", "summary": "2 emotional sentences max 45 words", "ritualPairing": "Soap + Bath Bomb + Candle recommendation on 1 line", "moodTags": ["tag1", "tag2", "tag3"]}`,
+          `{"headline": "short poetic 4-8 word title", "summary": "2 emotional sentences max 45 words", "ritualPairing": "Soap + Bath Bomb + Botanical Candle recommendation on 1 line", "moodTags": ["tag1", "tag2", "tag3"]}`,
         ].join('\n');
 
         const response = await ai.models.generateContent({

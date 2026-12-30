@@ -20,8 +20,8 @@
   --border: rgba(154, 128, 92, 0.24);
   --ink: #2A221C;
   --muted: #6E6257;
-  --accent: #A97734;
-  --accent-soft: rgba(169, 119, 52, 0.14);
+  --accent: #2E6A47;
+  --accent-soft: rgba(46, 106, 71, 0.14);
   --glaze-top: rgba(255, 255, 255, 0.92);
   --glaze-shadow: 0 18px 40px -14px rgba(84, 65, 44, 0.16);
 }
@@ -261,9 +261,8 @@
     0 2px 6px rgba(68, 52, 34, 0.06),
     0 14px 30px -14px rgba(74, 58, 38, 0.16);
   transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms ease;
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .luxury-3d-card:hover {
@@ -430,51 +429,46 @@
     0 6px 18px rgba(16, 12, 28, 0.45);
 }
 
-/* Pearlescent Rainbow-Sparkle Typography for Brand & Display Accents */
-@keyframes rainbowSparkleDrift {
-  0% {
-    background-position: 0% 50%;
+/* Pearlescent Botanical Typography for Brand & Display Accents (GPU-composited opacity/transform only) */
+@keyframes gentleSilkShimmer {
+  0%,
+  100% {
+    opacity: 0.94;
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
+    opacity: 1;
+    transform: translate3d(0, -0.5px, 0);
   }
 }
 
 .rainbow-sparkle-text {
   background-image: linear-gradient(
     112deg,
-    #B85D57 0%,
-    #C78826 18%,
-    #4F8A6B 36%,
-    #42719B 54%,
-    #8F5891 72%,
-    #C78826 88%,
-    #B85D57 100%
+    #8A3F3A 0%,
+    #7C5318 24%,
+    #2E6A47 52%,
+    #255B7E 76%,
+    #6D3E70 100%
   );
-  background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent !important;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35));
-  animation: rainbowSparkleDrift 9s ease-in-out infinite;
+  display: inline-block;
+  animation: gentleSilkShimmer 7s ease-in-out infinite;
+  will-change: opacity, transform;
 }
 
 .dark .rainbow-sparkle-text {
   background-image: linear-gradient(
     112deg,
     #FFA7A0 0%,
-    #F9D076 18%,
-    #8EE0B6 36%,
-    #8DC3F5 54%,
-    #E0A3E6 72%,
-    #F9D076 88%,
-    #FFA7A0 100%
+    #F9D076 24%,
+    #8EE0B6 52%,
+    #8DC3F5 76%,
+    #E0A3E6 100%
   );
-  filter: drop-shadow(0 2px 10px rgba(240, 218, 255, 0.28));
 }
 
 /* Real rising iridescent soap bubbles all page long */
@@ -632,9 +626,14 @@
   .luxury-3d-pill:active {
     transform: none;
   }
-  .jungle-bird-flight-perch {
-    animation: none;
-    transform: none;
+  .jungle-bird-flight-perch,
+  .tropical-bird-glide-top,
+  .tropical-bird-glide-side,
+  .tropical-wing-flap,
+  .tropical-wing-flap-slow,
+  .tropical-parrot-perch {
+    animation: none !important;
+    transform: none !important;
   }
   .jungle-mote {
     animation: none !important;
@@ -674,3 +673,80 @@
   will-change: transform, opacity;
   animation: jungleMoteFloat 6.8s ease-in-out infinite;
 }
+
+@keyframes tropicalGlideTop {
+  0% {
+    transform: translate3d(-6vw, 4px, 0) rotate(-3deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.88;
+  }
+  48% {
+    transform: translate3d(48vw, -8px, 0) rotate(2deg);
+    opacity: 0.86;
+  }
+  90% {
+    opacity: 0.84;
+  }
+  100% {
+    transform: translate3d(106vw, 6px, 0) rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+@keyframes tropicalGlideSide {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(-12px, -14px, 0) rotate(3deg);
+  }
+}
+
+@keyframes tropicalWingFlap {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.58) translateY(5px);
+  }
+}
+
+@keyframes tropicalParrotPerch {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  45% {
+    transform: translate3d(0, -3px, 0) rotate(-1.6deg);
+  }
+  75% {
+    transform: translate3d(1px, -1px, 0) rotate(1.2deg);
+  }
+}
+
+.tropical-bird-glide-top {
+  will-change: transform, opacity;
+  animation: tropicalGlideTop 34s linear infinite;
+}
+
+.tropical-bird-glide-side {
+  will-change: transform;
+  animation: tropicalGlideSide 9.5s ease-in-out infinite;
+}
+
+.tropical-wing-flap {
+  transform-origin: 50% 60%;
+  animation: tropicalWingFlap 0.85s ease-in-out infinite;
+}
+
+.tropical-wing-flap-slow {
+  transform-origin: 50% 60%;
+  animation: tropicalWingFlap 1.25s ease-in-out infinite;
+}
+
+.tropical-parrot-perch {
+  transform-origin: 50% 80%;
+  animation: tropicalParrotPerch 7.2s ease-in-out infinite;
+}
+

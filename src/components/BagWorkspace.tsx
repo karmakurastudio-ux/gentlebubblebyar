@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Check,
+  Gift,
   Heart,
   Loader2,
   Lock,
@@ -12,8 +13,15 @@ import {
   ShoppingBag,
   Sparkles,
   Trash2,
+  Truck,
   X,
 } from 'lucide-react';
+import {
+  calculateDeliveryFeeThb,
+  DELIVERY_OPTIONS,
+  DeliveryPreferenceId,
+  getDeliveryOption,
+} from '../utils/deliveryOptions';
 import { ALL_SOAP_CREATIONS, formatThb, SOAP_BY_ID, SoapCreation } from '../data/soaps';
 import {
   BATH_BOMB_BY_ID,
@@ -88,10 +96,13 @@ interface BagContentProps {
   onOrderCompleted?: (receipt: OrderReceipt) => void;
   onClose?: () => void;
   isDrawer?: boolean;
+  deliveryPreference?: DeliveryPreferenceId;
+  onChangeDeliveryPreference?: (next: DeliveryPreferenceId) => void;
+  giftNote?: string;
+  onChangeGiftNote?: (note: string) => void;
 }
 
 const FREE_SHIPPING_THRESHOLD = 2000;
-const STANDARD_SHIPPING_THB = 150;
 
 export const BagContent: React.FC<BagContentProps> = ({
   items,
@@ -115,6 +126,10 @@ export const BagContent: React.FC<BagContentProps> = ({
   onOrderCompleted,
   onClose,
   isDrawer = false,
+  deliveryPreference = 'bangkok-same-day',
+  onChangeDeliveryPreference,
+  giftNote = '',
+  onChangeGiftNote,
 }) => {
   const { lang, t, getSoapDisplay } = useLanguage();
   const [activeTab, setActiveTab] = useState<'bag' | 'wishlist'>('bag');
@@ -156,11 +171,12 @@ export const BagContent: React.FC<BagContentProps> = ({
       ),
     [items],
   );
-  const shippingUsd =
-    subtotalUsd === 0 || subtotalUsd >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_THB;
+  const activeDeliveryOption = getDeliveryOption(deliveryPreference);
+  const shippingUsd = calculateDeliveryFeeThb(deliveryPreference, subtotalUsd);
   const totalUsd = subtotalUsd + shippingUsd;
-  const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotalUsd);
-  const progressPct = Math.min(100, (subtotalUsd / FREE_SHIPPING_THRESHOLD) * 100);
+  const effectiveFreeThreshold = activeDeliveryOption.freeOverThb;
+  const remainingForFreeShipping = Math.max(0, effectiveFreeThreshold - subtotalUsd);
+  const progressPct = Math.min(100, (subtotalUsd / effectiveFreeThreshold) * 100);
 
   const wishlistedSoaps = useMemo(
     () =>
@@ -1064,6 +1080,92 @@ export const BagContent: React.FC<BagContentProps> = ({
                 );
               })}
             </AnimatePresence>
+
+            {/* Delivery & Gift Options inside Bag Drawer */}
+            <div
+              data-testid="bag-delivery-gift-box"
+              className="mt-3 p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/85 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className="text-[11px] font-bold uppercase tracking-[0.12em] inline-flex items-center gap-1.5"
+                  style={{ color: accentHex }}
+                >
+                  <Truck className="w-3.5 h-3.5" />
+                  <span>{lang === 'th' ? 'จัดส่ง & ห่อของขวัญ' : 'Delivery & Gift Options'}</span>
+                </span>
+                <span className="text-[11px] font-semibold text-[var(--ink)] tabular-figures">
+                  {shippingUsd === 0 ? t.bagComplimentary : formatThb(shippingUsd)}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-1.5">
+                {DELIVERY_OPTIONS.map((opt) => {
+                  const selected = deliveryPreference === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => onChangeDeliveryPreference?.(opt.id)}
+                      className="w-full px-3 py-2 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-2"
+                      style={{
+                        borderColor: selected ? accentHex : 'var(--border)',
+                        backgroundColor: selected ? 'var(--accent-soft)' : 'var(--surface-card)',
+                      }}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-[var(--ink)] truncate">
+                          {lang === 'th' ? opt.labelTh : opt.labelEn}
+                        </p>
+                        <p className="text-[10.5px] text-[var(--muted)] truncate">
+                          {lang === 'th' ? opt.etaTh : opt.etaEn}
+                        </p>
+                      </div>
+                      <span
+                        className="text-[11px] font-bold tabular-figures shrink-0"
+                        style={{ color: selected ? accentHex : 'var(--muted)' }}
+                      >
+                        {subtotalUsd >= opt.freeOverThb ? t.bagComplimentary : formatThb(opt.baseFeeThb)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--muted)] block">
+                  {lang === 'th'
+                    ? 'การ์ดอวยพรและห่อริบบิ้นผ้าซาติน (ฟรี)'
+                    : 'Gift-Wrapping Note (Complimentary Satin Ribbon)'}
+                </label>
+                <input
+                  type="text"
+                  maxLength={140}
+                  value={giftNote}
+                  onChange={(e) => onChangeGiftNote?.(e.target.value)}
+                  placeholder={
+                    lang === 'th'
+                      ? 'ระบุข้อความบนการ์ดของขวัญ...'
+                      : 'Write a personal gift note...'
+                  }
+                  className="w-full h-9 rounded-xl border border-[var(--border)] bg-[var(--surface-card)] px-3 text-xs text-[var(--ink)] placeholder:text-[var(--muted)]/75 focus:outline-none focus:border-[var(--accent)]"
+                />
+              </div>
+
+              <a
+                href="#marble-builder"
+                onClick={() => onClose?.()}
+                className="w-full py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-card)] hover:border-[var(--ink)]/30 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                style={{ color: accentHex }}
+              >
+                <Gift className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {lang === 'th'
+                    ? 'จัดเซตหีบหินอ่อน 4 ชิ้น (ประหยัด 15%)'
+                    : 'Pair with 4-Piece Marble Chest (-15%)'}
+                </span>
+              </a>
+            </div>
           </div>
         )}
       </div>

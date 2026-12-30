@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   ArrowDownRight,
-  ChevronDown,
+  BookOpen,
   Feather,
   FlaskConical,
   Gift,
@@ -17,9 +17,9 @@ import {
   VolumeX,
 } from 'lucide-react';
 import {
-  DREAM_PRESETS,
   DreamPresetId,
   getDreamPreset,
+  resolveDreamPresetId,
   SoapLineKey,
 } from './data/palette';
 import {
@@ -47,11 +47,19 @@ import {
   VaultPairedFormulation,
 } from './data/memberVaultCatalog';
 import { useLanguage } from './data/i18n';
-import type { MusicTuneStyle } from './utils/harpAudio';
+import type { AmbientNatureTrackId } from './utils/harpAudio';
+import {
+  DeliveryPreferenceId,
+  loadSavedDeliveryPreference,
+  loadSavedGiftNote,
+  saveDeliveryPreference,
+  saveGiftNote,
+} from './utils/deliveryOptions';
 import { ResilientImage } from './components/ResilientImage';
 import { StarfallNightAtmosphere } from './components/StarfallNightAtmosphere';
+import { TropicalWildlifeLayer } from './components/TropicalWildlifeLayer';
 import { SettingsGearMenu } from './components/SettingsGearMenu';
-import { CategoryHoverPreview } from './components/CategoryHoverPreview';
+import { CatalogDiscoveryBar } from './components/CatalogDiscoveryBar';
 import { RedesignedLogoMotif } from './components/RedesignedLogoMotif';
 import { BrandWordmark } from './components/BrandWordmark';
 import { HeroTopSellerCarousel } from './components/HeroTopSellerCarousel';
@@ -81,6 +89,11 @@ const MailingListBanner = lazy(() =>
     default: m.MailingListBanner,
   })),
 );
+const VisitorGuestbookSection = lazy(() =>
+  import('./components/VisitorGuestbookSection').then((m) => ({
+    default: m.VisitorGuestbookSection,
+  })),
+);
 const MobileKitSwipeOverlay = lazy(() =>
   import('./components/MobileKitSwipeOverlay').then((m) => ({
     default: m.MobileKitSwipeOverlay,
@@ -89,11 +102,6 @@ const MobileKitSwipeOverlay = lazy(() =>
 const ImageZoomModal = lazy(() =>
   import('./components/ImageZoomModal').then((m) => ({
     default: m.ImageZoomModal,
-  })),
-);
-const CatalogDiscoveryBar = lazy(() =>
-  import('./components/CatalogDiscoveryBar').then((m) => ({
-    default: m.CatalogDiscoveryBar,
   })),
 );
 const MarbleChestBuilderSection = lazy(() =>
@@ -163,8 +171,11 @@ import {
   completeGoogleRedirectSignIn,
   getFirebaseIdToken,
   onAuthStateChanged,
+  sendPasswordReset,
+  signInWithEmailPassword,
   signInWithGooglePopup,
   signOutAccount,
+  signUpWithEmailPassword,
   testFirestoreConnection,
   User,
 } from './firebase';
@@ -175,6 +186,7 @@ import {
   clearUserHistory,
   CookiePreferences,
   deleteLocalAccount,
+  deleteUserProfileFromFirestore,
   fetchLiveOrderTracking,
   getActiveLocalAccount,
   getOrdersForAccount,
@@ -184,6 +196,7 @@ import {
   loadLocalAccountsDatabase,
   loadLocalAtelierOrders,
   loadLocalItemSoldMap,
+  loadUserProfileFromFirestore,
   LocalAccountProfile,
   persistCookiePreferences,
   recordAtelierOrder,
@@ -192,6 +205,7 @@ import {
   recordUserHistory,
   recordUserOrder,
   saveLocalAtelierOrders,
+  saveUserProfileToFirestore,
   SavedHistoryItem,
   SavedOrderItem,
   signOutLocalAccount,
@@ -228,6 +242,7 @@ const TV_MODE_STORAGE_KEY = 'gentle_bubble_tv_mode_v1';
 export default function App() {
   const {
     lang,
+    setLang,
     isLangTransitioning,
     t,
     getSoapDisplay,
@@ -235,12 +250,11 @@ export default function App() {
   } = useLanguage();
   const [presetId, setPresetId] = useState<DreamPresetId>(() => {
     try {
-      const saved = window.localStorage.getItem(PRESET_STORAGE_KEY) as DreamPresetId | null;
-      if (saved && DREAM_PRESETS.some((p) => p.id === saved)) return saved;
+      const saved = window.localStorage.getItem(PRESET_STORAGE_KEY);
+      return resolveDreamPresetId(saved);
     } catch {
-      // Ignore storage restrictions
+      return 'emerald-jungle';
     }
-    return 'midnight-reverie';
   });
 
   const [catalogMode, setCatalogMode] = useState<CatalogPageMode>(() => {
@@ -253,8 +267,6 @@ export default function App() {
     }
     return 'soaps';
   });
-  const [hoveredTab, setHoveredTab] = useState<string | null>(null);
-  const hoverClearTimerRef = React.useRef<number | null>(null);
   const scrollProgressRef = React.useRef<HTMLDivElement | null>(null);
 
   const [isAutoTvDetected, setIsAutoTvDetected] = useState<boolean>(() => {
@@ -275,12 +287,14 @@ export default function App() {
   const isTvMode = tvManualOverride ?? isAutoTvDetected;
 
   const [activeLineFilter, setActiveLineFilter] = useState<'parallel' | SoapLineKey>('parallel');
-  const [musicStyle, setMusicStyle] = useState<MusicTuneStyle>('off');
-  const [isAmbienceOn, setIsAmbienceOn] = useState<boolean>(false);
   const [isJungleAudioOn, setIsJungleAudioOn] = useState<boolean>(false);
+  const [ambientTrack, setAmbientTrack] = useState<AmbientNatureTrackId>('waterfall-birds');
+  const [ambientVolume, setAmbientVolume] = useState<number>(0.2);
   const jungleAudioUserToggledRef = React.useRef<boolean>(false);
-  const [isArtErasOpen, setIsArtErasOpen] = useState<boolean>(false);
-  const artErasMenuRef = React.useRef<HTMLDivElement | null>(null);
+  const [deliveryPreference, setDeliveryPreference] = useState<DeliveryPreferenceId>(() =>
+    loadSavedDeliveryPreference(),
+  );
+  const [giftNote, setGiftNote] = useState<string>(() => loadSavedGiftNote());
 
   const [podiumSoapId, setPodiumSoapId] = useState<string | null>(null);
   const [activeBombNutritionId, setActiveBombNutritionId] = useState<string | null>(null);
@@ -376,14 +390,6 @@ export default function App() {
   }, [activePreset, isTwilight]);
 
   useEffect(() => {
-    if (musicStyle === 'off' && !isAmbienceOn) return;
-    void loadHarpEngine().then((engine) => {
-      engine.setScale(activePreset.harpScale);
-      engine.setSeasonAtmosphere(activePreset.seasonAudioKey);
-    });
-  }, [activePreset.harpScale, activePreset.seasonAudioKey, isAmbienceOn, musicStyle]);
-
-  useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mql = window.matchMedia('(min-width: 1920px)');
     const onChange = (e: MediaQueryListEvent) => setIsAutoTvDetected(e.matches);
@@ -418,6 +424,7 @@ export default function App() {
     };
   }, [catalogMode, isTvMode]);
 
+  // Deferred Firebase connection & auth hydration after first paint to protect LCP & prevent timeout spam
   useEffect(() => {
     let cancelled = false;
     let unsubscribeSold: (() => void) | null = null;
@@ -428,29 +435,37 @@ export default function App() {
 
     const runIdleCloudInit = () => {
       if (cancelled) return;
-      void testFirestoreConnection();
       void completeGoogleRedirectSignIn().catch((err) => {
         if (err instanceof Error && err.message) {
           setAuthError(err.message);
         }
       });
-      unsubscribeSold = subscribeGlobalSoldCounter(setTotalSoldCount);
+      void testFirestoreConnection().then((connected) => {
+        if (!cancelled && connected) {
+          unsubscribeSold = subscribeGlobalSoldCounter(setTotalSoldCount);
+        }
+      });
     };
 
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
+    let rafId = 0;
     let idleId: number | null = null;
     let timerId: number | null = null;
-    if (typeof win.requestIdleCallback === 'function') {
-      idleId = win.requestIdleCallback(runIdleCloudInit, { timeout: 1400 });
-    } else {
-      timerId = window.setTimeout(runIdleCloudInit, 650);
-    }
+    rafId = window.requestAnimationFrame(() => {
+      if (cancelled) return;
+      if (typeof win.requestIdleCallback === 'function') {
+        idleId = win.requestIdleCallback(runIdleCloudInit, { timeout: 2600 });
+      } else {
+        timerId = window.setTimeout(runIdleCloudInit, 1200);
+      }
+    });
 
     return () => {
       cancelled = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
       if (idleId !== null && typeof win.cancelIdleCallback === 'function') {
         win.cancelIdleCallback(idleId);
       }
@@ -459,9 +474,6 @@ export default function App() {
       }
       unsubscribeSold?.();
       unsubscribeAuth();
-      if (hoverClearTimerRef.current !== null) {
-        window.clearTimeout(hoverClearTimerRef.current);
-      }
       void loadHarpEngine().then((engine) => {
         engine.stop();
         engine.stopAtmosphere();
@@ -470,7 +482,7 @@ export default function App() {
     };
   }, []);
 
-  // Safe first-interaction autoplay for the 20% volume waterfall, chime & bird sanctuary layer
+  // Safe first-interaction autoplay for the 20% volume nature soundscape
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const handleFirstInteraction = (ev: Event) => {
@@ -481,7 +493,7 @@ export default function App() {
       }
       jungleAudioUserToggledRef.current = true;
       setIsJungleAudioOn(true);
-      void loadHarpEngine().then((engine) => engine.startJungleSanctuary(0.2));
+      void loadHarpEngine().then((engine) => engine.startJungleSanctuary(ambientVolume, ambientTrack));
     };
     window.addEventListener('pointerdown', handleFirstInteraction, { once: true, passive: true });
     window.addEventListener('keydown', handleFirstInteraction, { once: true, passive: true });
@@ -489,26 +501,7 @@ export default function App() {
       window.removeEventListener('pointerdown', handleFirstInteraction);
       window.removeEventListener('keydown', handleFirstInteraction);
     };
-  }, []);
-
-  // Close Art Eras dropdown on click outside or Escape
-  useEffect(() => {
-    if (!isArtErasOpen) return;
-    const handlePointerDown = (e: PointerEvent) => {
-      if (artErasMenuRef.current && !artErasMenuRef.current.contains(e.target as Node)) {
-        setIsArtErasOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsArtErasOpen(false);
-    };
-    window.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isArtErasOpen]);
+  }, [ambientTrack, ambientVolume]);
 
   const refreshLocalAccountState = useCallback(
     (overrideAccount?: LocalAccountProfile | null, overrideUser?: User | null) => {
@@ -561,6 +554,49 @@ export default function App() {
     const unsubOrders = subscribeUserOrders(user.uid, setSavedOrders);
 
     let cancelled = false;
+    // Hydrate /users/{uid} Firestore cloud profile so returning logins restore avatar, DOB, address & delivery pref
+    void loadUserProfileFromFirestore(user.uid)
+      .then((cloudProfile) => {
+        if (cancelled) return;
+        if (cloudProfile) {
+          const merged = upsertLocalAccount(
+            {
+              email: cloudProfile.email || user.email || '',
+              displayName: cloudProfile.displayName || user.displayName || undefined,
+              avatarId: cloudProfile.avatarId,
+              dateOfBirth: cloudProfile.dateOfBirth,
+              defaultAddress: cloudProfile.defaultAddress,
+              linkedGoogleUid: user.uid,
+            },
+            true,
+          );
+          if (merged) {
+            setLocalAccounts(loadLocalAccountsDatabase());
+            setActiveLocalAccount(merged);
+          }
+          if (
+            cloudProfile.deliveryPreference === 'bangkok-same-day' ||
+            cloudProfile.deliveryPreference === 'bangkok-scheduled' ||
+            cloudProfile.deliveryPreference === 'nationwide-express'
+          ) {
+            setDeliveryPreference(cloudProfile.deliveryPreference);
+            saveDeliveryPreference(cloudProfile.deliveryPreference);
+          }
+        } else if (user.email) {
+          void saveUserProfileToFirestore(user.uid, {
+            displayName: active?.displayName || user.displayName || user.email.split('@')[0],
+            email: user.email,
+            avatarId: active?.avatarId,
+            dateOfBirth: active?.dateOfBirth,
+            defaultAddress: active?.defaultAddress,
+            deliveryPreference,
+          }).catch(() => {});
+        }
+      })
+      .catch(() => {
+        // Non-blocking if offline
+      });
+
     void getFirebaseIdToken().then((token) => {
       if (!token || cancelled) return;
       return syncFirebaseCollectorWithEdge(token).then((result) => {
@@ -575,7 +611,7 @@ export default function App() {
       unsubHistory();
       unsubOrders();
     };
-  }, [refreshLocalAccountState, user]);
+  }, [deliveryPreference, refreshLocalAccountState, user]);
 
   useEffect(() => {
     try {
@@ -595,36 +631,6 @@ export default function App() {
 
   const handleSelectPreset = (nextId: DreamPresetId) => {
     setPresetId(nextId);
-    const nextPreset = getDreamPreset(nextId);
-    if (musicStyle !== 'off') {
-      const nextStyle =
-        nextPreset.recommendedMusic === 'off' ? 'kalimba' : nextPreset.recommendedMusic;
-      setMusicStyle(nextStyle);
-      void loadHarpEngine().then((engine) => engine.start(nextPreset.harpScale, nextStyle));
-    }
-  };
-
-  const handleChangeMusicStyle = (next: MusicTuneStyle) => {
-    setMusicStyle(next);
-    void loadHarpEngine().then((engine) => {
-      if (next === 'off') {
-        engine.stop();
-      } else {
-        engine.start(activePreset.harpScale, next);
-      }
-    });
-  };
-
-  const handleToggleAmbience = () => {
-    const next = !isAmbienceOn;
-    setIsAmbienceOn(next);
-    void loadHarpEngine().then((engine) => {
-      if (next) {
-        engine.startAtmosphere(activePreset.seasonAudioKey);
-      } else {
-        engine.stopAtmosphere();
-      }
-    });
   };
 
   const handleToggleJungleAudio = () => {
@@ -633,12 +639,52 @@ export default function App() {
     setIsJungleAudioOn(next);
     void loadHarpEngine().then((engine) => {
       if (next) {
-        engine.startJungleSanctuary(0.2);
+        engine.startJungleSanctuary(ambientVolume, ambientTrack);
       } else {
         engine.stopJungleSanctuary();
       }
     });
   };
+
+  const handleSelectAmbientTrack = (track: AmbientNatureTrackId) => {
+    jungleAudioUserToggledRef.current = true;
+    setAmbientTrack(track);
+    setIsJungleAudioOn(true);
+    void loadHarpEngine().then((engine) => {
+      engine.startJungleSanctuary(ambientVolume, track);
+    });
+  };
+
+  const handleChangeAmbientVolume = (vol: number) => {
+    const clamped = Math.max(0.05, Math.min(0.8, vol));
+    setAmbientVolume(clamped);
+    if (isJungleAudioOn) {
+      void loadHarpEngine().then((engine) => engine.setAmbientVolume(clamped));
+    }
+  };
+
+  const handleSelectDeliveryPreference = useCallback(
+    (pref: DeliveryPreferenceId) => {
+      setDeliveryPreference(pref);
+      saveDeliveryPreference(pref);
+      if (user?.email) {
+        void saveUserProfileToFirestore(user.uid, {
+          displayName: activeLocalAccount?.displayName || user.displayName || user.email.split('@')[0],
+          email: user.email,
+          avatarId: activeLocalAccount?.avatarId,
+          dateOfBirth: activeLocalAccount?.dateOfBirth,
+          defaultAddress: activeLocalAccount?.defaultAddress,
+          deliveryPreference: pref,
+        }).catch(() => {});
+      }
+    },
+    [activeLocalAccount, user],
+  );
+
+  const handleChangeGiftNote = useCallback((note: string) => {
+    setGiftNote(note);
+    saveGiftNote(note);
+  }, []);
 
   const heroSpotlightSoap =
     SOAP_BY_ID.get(activePreset.spotlightSoapId) ?? ALL_SOAP_CREATIONS[0];
@@ -664,35 +710,18 @@ export default function App() {
     }
   }, [isTvMode]);
 
-  const handleTabMouseEnter = useCallback((tabId: string) => {
-    if (hoverClearTimerRef.current !== null) {
-      window.clearTimeout(hoverClearTimerRef.current);
-      hoverClearTimerRef.current = null;
+  const handleChangeSpaciousLayout = useCallback((spacious: boolean) => {
+    setTvManualOverride(spacious);
+    try {
+      window.localStorage.setItem(TV_MODE_STORAGE_KEY, String(spacious));
+    } catch {
+      // Ignore storage restrictions
     }
-    setHoveredTab(tabId);
-  }, []);
-
-  const handleCancelClearHover = useCallback(() => {
-    if (hoverClearTimerRef.current !== null) {
-      window.clearTimeout(hoverClearTimerRef.current);
-      hoverClearTimerRef.current = null;
-    }
-  }, []);
-
-  const handleScheduleClearHover = useCallback(() => {
-    if (hoverClearTimerRef.current !== null) {
-      window.clearTimeout(hoverClearTimerRef.current);
-    }
-    hoverClearTimerRef.current = window.setTimeout(() => {
-      setHoveredTab(null);
-      hoverClearTimerRef.current = null;
-    }, 150);
   }, []);
 
   const handleSelectCatalogMode = useCallback(
     (nextMode: CatalogPageMode) => {
       setCatalogMode(nextMode);
-      setHoveredTab(null);
       if (typeof window !== 'undefined') {
         try {
           const url = new URL(window.location.href);
@@ -926,10 +955,67 @@ export default function App() {
       setAuthError(
         err instanceof Error
           ? err.message
-          : 'Google Sign-In could not be completed. Please try again or use your email profile below.',
+          : 'Google Sign-In could not be completed. Please try again or use your email below.',
       );
     } finally {
       setIsSigningIn(false);
+    }
+  }, []);
+
+  const handleEmailSignIn = useCallback(async (email: string, password: string): Promise<boolean> => {
+    setAuthError(null);
+    setIsSigningIn(true);
+    try {
+      await signInWithEmailPassword(email, password);
+      return true;
+    } catch (err) {
+      setAuthError(
+        err instanceof Error
+          ? err.message
+          : 'Could not log in. Please check your email and password.',
+      );
+      return false;
+    } finally {
+      setIsSigningIn(false);
+    }
+  }, []);
+
+  const handleEmailSignUp = useCallback(
+    async (displayName: string, email: string, password: string): Promise<boolean> => {
+      setAuthError(null);
+      setIsSigningIn(true);
+      try {
+        const createdUser = await signUpWithEmailPassword(email, password, displayName);
+        void saveUserProfileToFirestore(createdUser.uid, {
+          displayName: displayName || email.split('@')[0],
+          email,
+          deliveryPreference,
+        }).catch(() => {});
+        return true;
+      } catch (err) {
+        setAuthError(
+          err instanceof Error
+            ? err.message
+            : 'Could not create your account right now. Please try again.',
+        );
+        return false;
+      } finally {
+        setIsSigningIn(false);
+      }
+    },
+    [deliveryPreference],
+  );
+
+  const handlePasswordReset = useCallback(async (email: string): Promise<boolean> => {
+    setAuthError(null);
+    try {
+      await sendPasswordReset(email);
+      return true;
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Could not send password reset email right now.',
+      );
+      return false;
     }
   }, []);
 
@@ -968,12 +1054,23 @@ export default function App() {
           avatarId: extra?.avatarId,
           dateOfBirth: extra?.dateOfBirth,
           defaultAddress: extra?.defaultAddress,
+          ...(user ? { linkedGoogleUid: user.uid } : {}),
         },
         true,
       );
       refreshLocalAccountState(connected);
+      if (user) {
+        void saveUserProfileToFirestore(user.uid, {
+          displayName,
+          email: user.email || email,
+          avatarId: extra?.avatarId,
+          dateOfBirth: extra?.dateOfBirth,
+          defaultAddress: extra?.defaultAddress,
+          deliveryPreference,
+        }).catch(() => {});
+      }
     },
-    [refreshLocalAccountState],
+    [deliveryPreference, refreshLocalAccountState, user],
   );
 
   const handleSwitchLocalAccount = useCallback(
@@ -996,6 +1093,7 @@ export default function App() {
     if (user) {
       try {
         await clearUserHistory(user.uid);
+        await deleteUserProfileFromFirestore(user.uid);
       } catch {
         // Ignore Firestore cleanup error if offline
       }
@@ -1533,15 +1631,16 @@ export default function App() {
           {lang === 'th' ? 'ข้ามไปยังเนื้อหาหลัก' : 'Skip to main content'}
         </a>
 
-        {/* Lightweight GPU-Composited Jungle Backdrop + Deferred Decorative Bubbles */}
+        {/* Lightweight GPU-Composited Jungle Backdrop + Animated Tropical Wildlife + Deferred Bubbles */}
         <StarfallNightAtmosphere preset={activePreset} catalogMode={catalogMode} />
+        <TropicalWildlifeLayer presetId={activePreset.id} />
         <Suspense fallback={null}>
           <FloatingSoapBubblesOverlay />
         </Suspense>
 
-        {/* Compact Fixed-Height Sticky Header (52px reserved height -> zero CLS) */}
-        <header className="atelier-sticky-header z-40 h-[52px] min-h-[52px] border-b border-[var(--border)] bg-[var(--canvas)]/92 backdrop-blur-md transition-colors duration-300">
-          <div className="atelier-container h-[52px] flex items-center justify-between gap-2 sm:gap-5 lg:gap-6">
+        {/* Sleek Single-Row Top Bar (52px reserved height -> zero CLS) */}
+        <header className="atelier-sticky-header z-40 h-[52px] min-h-[52px] border-b border-[var(--border)] bg-[var(--canvas)]/92 backdrop-blur-md">
+          <div className="atelier-container h-[52px] flex items-center justify-between gap-2 sm:gap-4 lg:gap-5">
             <a
               href="#hero"
               aria-label="GentleBubble by AR — Home"
@@ -1557,47 +1656,42 @@ export default function App() {
 
             <nav
               aria-label="Primary sections"
-              className={`hidden lg:flex items-center lg:gap-5 xl:gap-7 text-xs font-medium text-[var(--muted)] transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${isLangTransitioning ? 'opacity-20' : 'opacity-100'}`}
+              className={`hidden lg:flex items-center lg:gap-5 xl:gap-6 text-xs font-medium text-[var(--muted)] transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${isLangTransitioning ? 'opacity-20' : 'opacity-100'}`}
             >
               <a
                 href="#collection"
                 onClick={() => triggerRevealSection('collection')}
-                className="hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-[var(--ink)] whitespace-nowrap shrink-0"
               >
-                {lang === 'th' ? 'คอลเลกชัน' : 'Collections'}
+                {lang === 'th' ? 'ช้อปทั้งหมด' : 'Shop'}
               </a>
               <a
                 href="#marble-builder"
-                className="hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1"
+                onClick={() => triggerRevealSection('marble-builder')}
+                className="hover:text-[var(--ink)] whitespace-nowrap shrink-0 inline-flex items-center gap-1"
               >
                 <Gift className="w-3.5 h-3.5" style={{ color: accentHex }} />
                 <span>{lang === 'th' ? 'จัดเซตหีบ 4 ชิ้น' : '4-Piece Builder'}</span>
               </a>
               <a
-                href="#gifting"
-                onClick={() => triggerRevealSection('gifting')}
-                className="hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0"
-              >
-                {t.navCases}
-              </a>
-              <a
                 href="#atelier"
                 onClick={() => triggerRevealSection('atelier')}
-                className="hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-[var(--ink)] whitespace-nowrap shrink-0"
               >
                 {t.navStory}
               </a>
               <a
-                href="#reviews"
-                onClick={() => triggerRevealSection('reviews')}
-                className="hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0"
+                href="#guestbook"
+                onClick={() => triggerRevealSection('guestbook')}
+                className="hover:text-[var(--ink)] whitespace-nowrap shrink-0 inline-flex items-center gap-1"
               >
-                {t.navReviews}
+                <BookOpen className="w-3.5 h-3.5" style={{ color: accentHex }} />
+                <span>{lang === 'th' ? 'สมุดเยี่ยมชม' : 'Guestbook'}</span>
               </a>
             </nav>
 
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {/* Visible Jungle Waterfall, Chime & Bird Audio Toggle (20% default volume) */}
+              {/* Synced Ambient Nature Sound Toggle */}
               <button
                 type="button"
                 data-testid="ambient-audio-toggle"
@@ -1606,40 +1700,47 @@ export default function App() {
                 aria-label={
                   isJungleAudioOn
                     ? lang === 'th'
-                      ? 'ปิดเสียงธรรมชาติป่าและน้ำตก (20%)'
-                      : 'Mute jungle waterfall and bird ambience'
+                      ? 'ปิดเสียงธรรมชาติ'
+                      : 'Mute ambient sound'
                     : lang === 'th'
-                      ? 'เปิดเสียงน้ำตก กระดิ่ง และนกป่า (20%)'
-                      : 'Unmute jungle waterfall, chime and bird ambience (20%)'
+                      ? 'เปิดเสียงธรรมชาติ'
+                      : 'Unmute ambient sound'
                 }
                 title={
                   isJungleAudioOn
-                    ? lang === 'th'
-                      ? 'เสียงธรรมชาติเปิดอยู่ (20%) · แตะเพื่อปิด'
-                      : 'Jungle ambience on (20%) · Click to mute'
+                    ? `${Math.round(ambientVolume * 100)}%`
                     : lang === 'th'
-                      ? 'เสียงธรรมชาติปิดอยู่ · แตะเพื่อเปิด (20%)'
-                      : 'Jungle ambience muted · Click to listen (20%)'
+                      ? 'ปิดเสียง'
+                      : 'Muted'
                 }
-                className="luxury-3d-pill h-8 px-2 sm:px-2.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] hover:border-[var(--ink)]/30 text-[11px] font-semibold text-[var(--ink)] transition-colors cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+                className="luxury-3d-pill h-8 px-2 sm:px-2.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] text-[11px] font-semibold text-[var(--ink)] cursor-pointer inline-flex items-center gap-1.5 shrink-0"
               >
                 {isJungleAudioOn ? (
                   <Volume2 className="w-3.5 h-3.5 shrink-0" style={{ color: accentHex }} />
                 ) : (
                   <VolumeX className="w-3.5 h-3.5 shrink-0 text-[var(--muted)]" />
                 )}
-                <span className="hidden md:inline">
+                <span className="hidden xl:inline tabular-figures">
                   {isJungleAudioOn
-                    ? lang === 'th'
-                      ? 'เสียงป่า 20%'
-                      : 'Sound 20%'
+                    ? `${Math.round(ambientVolume * 100)}%`
                     : lang === 'th'
                       ? 'ปิดเสียง'
                       : 'Muted'}
                 </span>
               </button>
 
-              {/* Member Profile & Saved History Trigger */}
+              {/* Compact EN / ไทย Language Switch */}
+              <button
+                type="button"
+                data-testid="header-lang-toggle"
+                onClick={() => setLang(lang === 'th' ? 'en' : 'th')}
+                aria-label={lang === 'th' ? 'Switch to English' : 'เปลี่ยนเป็นภาษาไทย'}
+                className="luxury-3d-pill h-8 px-2.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] text-[11px] font-semibold text-[var(--ink)] cursor-pointer inline-flex items-center justify-center shrink-0"
+              >
+                {lang === 'th' ? 'EN' : 'ไทย'}
+              </button>
+
+              {/* Visible Firebase Log In / Sign Up & Member Account Button */}
               <button
                 type="button"
                 data-testid="header-account-btn"
@@ -1649,18 +1750,18 @@ export default function App() {
                 }}
                 aria-label={
                   user || activeLocalAccount
-                    ? user
-                      ? t.historyBtn
-                      : activeLocalAccount?.displayName || t.historyBtn
-                    : t.signInBtn
+                    ? user?.displayName || activeLocalAccount?.displayName || t.historyBtn
+                    : lang === 'th'
+                      ? 'เข้าสู่ระบบ / สมัครสมาชิก'
+                      : 'Log In / Sign Up'
                 }
-                className="luxury-3d-pill h-8 px-2 sm:px-2.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] hover:border-[var(--ink)]/30 text-[11px] font-medium text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+                className="luxury-3d-pill h-8 px-2.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)] text-[11px] font-semibold text-[var(--ink)] cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
               >
                 {user || activeLocalAccount ? (
                   <>
                     <History className="w-3.5 h-3.5" style={{ color: accentHex }} />
-                    <span className="hidden sm:inline max-w-[96px] truncate">
-                      {user ? t.historyBtn : activeLocalAccount?.displayName || t.historyBtn}
+                    <span className="hidden sm:inline max-w-[92px] truncate">
+                      {user?.displayName || activeLocalAccount?.displayName || t.historyBtn}
                     </span>
                     {mergedOrderItems.length > 0 && (
                       <span
@@ -1674,32 +1775,46 @@ export default function App() {
                 ) : (
                   <>
                     <LogIn className="w-3.5 h-3.5" style={{ color: accentHex }} />
-                    <span className="hidden sm:inline">{t.signInBtn}</span>
+                    <span className="hidden sm:inline">
+                      {lang === 'th' ? 'เข้าสู่ระบบ' : 'Log In / Sign Up'}
+                    </span>
                   </>
                 )}
               </button>
 
-              {/* Settings Wheel Dropdown: Palettes, Acoustic Tunes, Languages & Gallery View */}
+              {/* Spacious Slide-Over Settings Drawer */}
               <SettingsGearMenu
                 presetId={presetId}
                 activePreset={activePreset}
                 accentHex={accentHex}
                 accentTextHex={accentTextHex}
-                musicStyle={musicStyle}
-                isAmbienceOn={isAmbienceOn}
-                isTvMode={isTvMode}
-                isAutoTvDetected={isAutoTvDetected}
+                isSoundOn={isJungleAudioOn}
+                ambientTrack={ambientTrack}
+                ambientVolume={ambientVolume}
+                deliveryPreference={deliveryPreference}
+                isSpaciousLayout={isTvMode}
                 onSelectPreset={handleSelectPreset}
-                onChangeMusicStyle={handleChangeMusicStyle}
-                onToggleAmbience={handleToggleAmbience}
-                onToggleTvMode={handleToggleTvMode}
+                onToggleSound={handleToggleJungleAudio}
+                onSelectAmbientTrack={handleSelectAmbientTrack}
+                onChangeAmbientVolume={handleChangeAmbientVolume}
+                onSelectDeliveryPreference={handleSelectDeliveryPreference}
+                onChangeSpaciousLayout={handleChangeSpaciousLayout}
+                onOpenAccount={() => {
+                  setAuthError(null);
+                  setIsAccountModalOpen(true);
+                }}
+                accountLabel={
+                  user?.displayName ||
+                  activeLocalAccount?.displayName ||
+                  (lang === 'th' ? 'เข้าสู่ระบบ / สมัครสมาชิก' : 'Log In / Sign Up')
+                }
               />
 
               <button
                 type="button"
                 data-testid="header-bag-btn"
                 onClick={handleOpenBagDrawer}
-                className="luxury-3d-pill h-8 px-3 sm:px-3.5 rounded-full text-xs font-semibold transition-all hover:opacity-90 cursor-pointer whitespace-nowrap shrink-0 tabular-figures inline-flex items-center gap-1.5"
+                className="luxury-3d-pill h-8 px-3 sm:px-3.5 rounded-full text-xs font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap shrink-0 tabular-figures inline-flex items-center gap-1.5"
                 style={{
                   backgroundColor: accentHex,
                   color: accentTextHex,
@@ -1730,173 +1845,103 @@ export default function App() {
           className={`relative z-10 flex-1 min-w-0 transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${isLangTransitioning ? 'opacity-15' : 'opacity-100'}`}
           style={{ willChange: isLangTransitioning ? 'opacity' : 'auto' }}
         >
-          {/* Simplified Fixed-Height 4-Tab Collection Bar + Compact Art Eras Dropdown */}
+          {/* Wide Full-Width Horizontal Soap & Era Tab Strip (Zero Floating Dropdowns) */}
           <nav
-            aria-label={lang === 'th' ? 'หมวดหมู่คอลเลกชัน' : 'Product collections'}
-            onMouseLeave={handleScheduleClearHover}
-            className="relative z-30 min-h-[40px] border-b border-[var(--border)] bg-[var(--surface-card)]/94 backdrop-blur-md shadow-xs"
+            aria-label={lang === 'th' ? 'หมวดหมู่สบู่และยุคศิลปะ' : 'Soap & Art Era collections'}
+            data-testid="wide-collection-tabs"
+            className="relative z-30 min-h-[42px] border-b border-[var(--border)] bg-[var(--surface-card)]/94 backdrop-blur-md shadow-xs"
           >
-            <div className="atelier-container min-h-[40px] py-1 flex items-center justify-between sm:justify-start lg:justify-center gap-1 sm:gap-1.5">
+            <div className="atelier-container min-h-[42px] py-1.5 flex items-center">
               <div
                 role="tablist"
                 aria-label="Collection Mode"
-                className="no-scrollbar inline-flex items-center gap-0.5 sm:gap-1 overflow-x-auto max-w-full whitespace-nowrap snap-x py-0.5"
+                className="no-scrollbar w-full flex flex-nowrap items-center justify-start xl:justify-between gap-2 sm:gap-2.5 overflow-x-auto whitespace-nowrap snap-x py-0.5"
               >
                 <button
                   type="button"
                   role="tab"
+                  data-testid="tab-soaps"
                   aria-selected={catalogMode === 'soaps'}
-                  onMouseEnter={() => handleTabMouseEnter('soaps')}
-                  onFocus={() => handleTabMouseEnter('soaps')}
                   onClick={() => handleSelectCatalogMode('soaps')}
-                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 snap-start"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 snap-start"
                   style={{
                     backgroundColor: catalogMode === 'soaps' ? accentHex : 'transparent',
-                    color: catalogMode === 'soaps' ? accentTextHex : 'var(--muted)',
+                    color: catalogMode === 'soaps' ? accentTextHex : 'var(--ink)',
                   }}
                 >
-                  <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                  <span className="sm:hidden">{lang === 'th' ? 'สบู่' : 'Soaps'}</span>
-                  <span className="hidden sm:inline">{t.modeSoapsBtn}</span>
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t.modeSoapsBtn}</span>
                 </button>
                 <button
                   type="button"
                   role="tab"
+                  data-testid="tab-bath-bombs"
                   aria-selected={catalogMode === 'bath-bombs'}
-                  onMouseEnter={() => handleTabMouseEnter('bath-bombs')}
-                  onFocus={() => handleTabMouseEnter('bath-bombs')}
                   onClick={() => handleSelectCatalogMode('bath-bombs')}
-                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 snap-start"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 snap-start"
                   style={{
                     backgroundColor: catalogMode === 'bath-bombs' ? accentHex : 'transparent',
-                    color: catalogMode === 'bath-bombs' ? accentTextHex : 'var(--muted)',
+                    color: catalogMode === 'bath-bombs' ? accentTextHex : 'var(--ink)',
                   }}
                 >
-                  <ScrollText className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                  <span className="sm:hidden">{lang === 'th' ? 'บาธบอมบ์' : 'Bombs'}</span>
-                  <span className="hidden sm:inline">{t.modeBathBombsBtn}</span>
+                  <ScrollText className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t.modeBathBombsBtn}</span>
                 </button>
                 <button
                   type="button"
                   role="tab"
+                  data-testid="tab-fruit-duos"
                   aria-selected={catalogMode === 'fruit-duos'}
-                  onMouseEnter={() => handleTabMouseEnter('fruit-duos')}
-                  onFocus={() => handleTabMouseEnter('fruit-duos')}
                   onClick={() => handleSelectCatalogMode('fruit-duos')}
-                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 snap-start"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 snap-start"
                   style={{
                     backgroundColor: catalogMode === 'fruit-duos' ? accentHex : 'transparent',
-                    color: catalogMode === 'fruit-duos' ? accentTextHex : 'var(--muted)',
+                    color: catalogMode === 'fruit-duos' ? accentTextHex : 'var(--ink)',
                   }}
                 >
-                  <FlaskConical className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                  <span className="sm:hidden">{lang === 'th' ? 'ผลไม้' : 'Fruit'}</span>
-                  <span className="hidden sm:inline">{t.modeFruitDuosBtn}</span>
+                  <FlaskConical className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t.modeFruitDuosBtn}</span>
                 </button>
                 <button
                   type="button"
                   role="tab"
+                  data-testid="tab-category-2"
                   aria-selected={catalogMode === 'category-2'}
-                  onMouseEnter={() => handleTabMouseEnter('category-2')}
-                  onFocus={() => handleTabMouseEnter('category-2')}
                   onClick={() => handleSelectCatalogMode('category-2')}
-                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 snap-start"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 snap-start"
                   style={{
                     backgroundColor: catalogMode === 'category-2' ? accentHex : 'transparent',
-                    color: catalogMode === 'category-2' ? accentTextHex : 'var(--muted)',
+                    color: catalogMode === 'category-2' ? accentTextHex : 'var(--ink)',
                   }}
                 >
-                  <Layers className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                  <span className="sm:hidden">{lang === 'th' ? 'ทั้งหมด' : 'All'}</span>
-                  <span className="hidden sm:inline">{t.modeCategoryTwoBtn}</span>
-                </button>
-              </div>
-
-              <span aria-hidden="true" className="h-3.5 w-px bg-[var(--border)] shrink-0" />
-
-              {/* Compact Art Eras Dropdown Pill (keeps the category strip serene & focused) */}
-              <div ref={artErasMenuRef} className="relative shrink-0">
-                <button
-                  type="button"
-                  data-testid="art-eras-dropdown-btn"
-                  aria-haspopup="menu"
-                  aria-expanded={isArtErasOpen}
-                  onClick={() => setIsArtErasOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1 px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border border-[var(--border)] transition-all cursor-pointer whitespace-nowrap"
-                  style={{
-                    backgroundColor: isEraMode ? accentHex : 'var(--surface)',
-                    color: isEraMode ? accentTextHex : 'var(--ink)',
-                    borderColor: isEraMode ? accentHex : 'var(--border)',
-                  }}
-                >
-                  <span className="sm:hidden">
-                    {activeEraMeta
-                      ? getEraBtnLabel(activeEraMeta.id)
-                      : lang === 'th'
-                        ? 'ศิลปะ'
-                        : 'Eras'}
-                  </span>
-                  <span className="hidden sm:inline">
-                    {activeEraMeta
-                      ? getEraBtnLabel(activeEraMeta.id)
-                      : lang === 'th'
-                        ? 'คอลเลกชันศิลปะ'
-                        : 'Art Eras'}
-                  </span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-150 ${isArtErasOpen ? 'rotate-180' : ''}`}
-                  />
+                  <Layers className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t.modeCategoryTwoBtn}</span>
                 </button>
 
-                {isArtErasOpen && (
-                  <div
-                    role="menu"
-                    aria-label={lang === 'th' ? 'เลือกยุคศิลปะ' : 'Select Art Era'}
-                    className="absolute right-0 mt-1.5 w-48 rounded-2xl border border-[var(--border)] bg-[var(--surface-card)]/98 backdrop-blur-xl shadow-xl p-1.5 z-50 space-y-0.5"
-                  >
-                    {ART_ERAS.map((era) => {
-                      const selected = catalogMode === era.id;
-                      return (
-                        <button
-                          key={era.id}
-                          type="button"
-                          role="menuitemradio"
-                          aria-checked={selected}
-                          onClick={() => {
-                            handleSelectCatalogMode(era.id);
-                            setIsArtErasOpen(false);
-                          }}
-                          className="w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer flex items-center justify-between"
-                          style={{
-                            backgroundColor: selected ? accentHex : 'transparent',
-                            color: selected ? accentTextHex : 'var(--ink)',
-                          }}
-                        >
-                          <span>{getEraBtnLabel(era.id)}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                <span aria-hidden="true" className="h-4 w-px bg-[var(--border)] shrink-0 mx-0.5" />
+
+                {ART_ERAS.map((era) => {
+                  const selected = catalogMode === era.id;
+                  return (
+                    <button
+                      key={era.id}
+                      type="button"
+                      role="tab"
+                      data-testid={`tab-era-${era.id}`}
+                      aria-selected={selected}
+                      onClick={() => handleSelectCatalogMode(era.id)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 snap-start"
+                      style={{
+                        backgroundColor: selected ? accentHex : 'transparent',
+                        color: selected ? accentTextHex : 'var(--ink)',
+                      }}
+                    >
+                      <span>{getEraBtnLabel(era.id)}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
-
-            <CategoryHoverPreview
-              hoveredTab={hoveredTab}
-              accentHex={accentHex}
-              accentTextHex={accentTextHex}
-              onMouseEnterPreview={handleCancelClearHover}
-              onMouseLeavePreview={handleScheduleClearHover}
-              onInspectSoap={(soapId) => {
-                setHoveredTab(null);
-                handleOpenPodium(soapId);
-              }}
-              onOpenFruitDuosTab={() => {
-                setHoveredTab(null);
-                handleSelectCatalogMode('fruit-duos');
-                triggerRevealSection('#collection');
-              }}
-            />
           </nav>
 
           {/* COMPACT ABOVE-THE-FOLD HERO + FIRST FULL ROW OF MACRO SOAP CARDS */}
@@ -2053,27 +2098,27 @@ export default function App() {
                     onAddSoapToBag={handleAddSoapToBag}
                     onAddBombToBag={handleAddBombToBag}
                     onAddVaultToBag={handleAddVaultToBag}
+                    deliveryPreference={deliveryPreference}
+                    onChangeDeliveryPreference={handleSelectDeliveryPreference}
+                    giftNote={giftNote}
+                    onChangeGiftNote={handleChangeGiftNote}
                   />
                 </div>
               </div>
             </div>
           </section>
 
-          {/* LIVE SEARCH + SKIN CONCERN & SCENT FINDER (Deferred to keep initial TBT < 200ms) */}
-          <LazyGallerySection id="formula-finder" minHeightClass="min-h-[168px]" rootMargin="320px 0px">
+          {/* ANIMATED LIVE SEARCH BAR WITH SMART DROP-UP / DROP-DOWN SUGGESTIONS */}
+          <div id="formula-finder">
             <CatalogDiscoveryBar
               accentHex={accentHex}
               accentTextHex={accentTextHex}
-              onOpenSoap={handleOpenPodium}
-              onOpenBomb={handleOpenBombNutrition}
-              onAddSoapToBag={(soap, qty, asSlice) => handleAddSoapToBag(soap, qty, asSlice)}
-              onAddBombToBag={handleAddBombToBag}
-              onJumpToBuilder={() => {
-                triggerRevealSection('marble-builder');
-                document.getElementById('marble-builder')?.scrollIntoView({ behavior: 'smooth' });
-              }}
+              onInspectSoap={handleOpenPodium}
+              onInspectBomb={handleOpenBombNutrition}
+              onAddSoapToBag={(soap) => handleAddSoapToBag(soap, 1, 'full')}
+              onAddBombToBag={(bomb) => handleAddBombToBag(bomb, 1, 'single')}
             />
-          </LazyGallerySection>
+          </div>
 
           {/* TV DISPLAY SHOWROOM BANNER */}
           {isTvMode && (
@@ -2416,6 +2461,11 @@ export default function App() {
               onSelectMode={handleSelectCatalogMode}
             />
           </LazyGallerySection>
+          {/* SECTION 7: Visitor Guestbook & Community Wall */}
+          <LazyGallerySection id="guestbook" minHeightClass="min-h-[340px]" rootMargin="440px 0px">
+            <VisitorGuestbookSection accentHex={accentHex} accentTextHex={accentTextHex} />
+          </LazyGallerySection>
+
           <LazyGallerySection id="mailing-list" minHeightClass="min-h-[220px]" rootMargin="420px 0px">
             <MailingListBanner
               accentHex={accentHex}
@@ -2472,12 +2522,19 @@ export default function App() {
                   >
                     {t.navReviews}
                   </a>
+                  <a
+                    href="#guestbook"
+                    onClick={() => triggerRevealSection('guestbook')}
+                    className="hover:text-[var(--ink)] transition-colors"
+                  >
+                    {lang === 'th' ? 'สมุดเยี่ยมชม' : 'Guestbook'}
+                  </a>
                   <button
                     type="button"
                     onClick={() => setIsAccountModalOpen(true)}
                     className="hover:text-[var(--ink)] transition-colors cursor-pointer"
                   >
-                    {user || activeLocalAccount ? t.historyBtn : t.signInBtn}
+                    {user || activeLocalAccount ? t.historyBtn : lang === 'th' ? 'เข้าสู่ระบบ / สมัครสมาชิก' : 'Log In / Sign Up'}
                   </button>
                   <button
                     type="button"
@@ -2672,6 +2729,10 @@ export default function App() {
               onAddSoapToBag={handleAddSoapToBag}
               onAddBombToBag={handleAddBombToBag}
               onOrderCompleted={handleOrderCompleted}
+              deliveryPreference={deliveryPreference}
+              onChangeDeliveryPreference={handleSelectDeliveryPreference}
+              giftNote={giftNote}
+              onChangeGiftNote={handleChangeGiftNote}
             />
           </Suspense>
         )}
@@ -2693,7 +2754,7 @@ export default function App() {
           </Suspense>
         )}
 
-        {/* Animal Pak-Style Multi-Vitamin & Mineral Nutrition Facts Dialog (Bath Bombs) */}
+        {/* Multi-Vitamin & Mineral Nutrition Facts Dialog (Bath Bombs) */}
         {activeBombNutritionId && (
           <Suspense fallback={null}>
             <BathBombNutritionModal
@@ -2709,7 +2770,7 @@ export default function App() {
           </Suspense>
         )}
 
-        {/* Interactive 4K Craft Detail Zoom Lightbox (Code-split until opened) */}
+        {/* Interactive Craft Detail Zoom Lightbox (Code-split until opened) */}
         {zoomTarget && (
           <Suspense fallback={null}>
             <ImageZoomModal
@@ -2720,7 +2781,7 @@ export default function App() {
           </Suspense>
         )}
 
-        {/* Member Account Profile, Avatars, DOB, Saved History & GDPR Privacy Controls */}
+        {/* Member Account Login, Sign Up, Profile, Avatars, DOB, Saved History & GDPR Privacy Controls */}
         {isAccountModalOpen && (
           <Suspense fallback={null}>
             <AccountHistoryModal
@@ -2736,6 +2797,9 @@ export default function App() {
               accentTextHex={accentTextHex}
               onClose={() => setIsAccountModalOpen(false)}
               onSignIn={handleSignIn}
+              onEmailSignIn={handleEmailSignIn}
+              onEmailSignUp={handleEmailSignUp}
+              onPasswordReset={handlePasswordReset}
               onSignOut={handleSignOut}
               onClearHistory={handleClearHistory}
               onSelectHistoryItem={handleSelectHistoryItem}

@@ -112,7 +112,7 @@ export const ART_ERAS: ArtEraMeta[] = [
     heroSummaryEn:
       'Rain-washed slate, plum velvet, roasted oat milk, and moss mist carved in Gothic arches—splitting half-clear on bar soaps with 24K gold leaf and studded in transparent mineral bath salt crystals on bath spheres.',
     heroSummaryTh:
-      'กลิ่นอายฝนโปรยบนศิลา พลัมกำมะหยี่ น้ำนมข้าวโอ๊ตอบ และมอสส์อาราม สบู่ก้อนผสานครึ่งใสทองคำเปลว 24K จับคู่บาธบอมบ์ผลึกเกลือแร่ใสแกะร่อง',
+      'กลิ่นอายฝนโปรยบนศิลา พลัมกำมะหยี่ น้ำนมข้าวโอ๊ตอบ และมอสส์อาราม สบู่ทองคำเปลว 24K จับคู่บาธบอมบ์ผลึกเกลือแร่ใสแกะร่อง',
     carvingDescEn: 'Gothic Quatrefoil Grooves · 24K Gold Leaf & Salt Crystals',
     carvingDescTh: 'ร่องโค้งกอธิคประณีต · ทองคำเปลว 24K และผลึกเกลือแร่ใส',
     paletteNoteEn: 'Smoky Slate · Damask Plum · Abbey Sage · Terracotta Clay',
@@ -388,7 +388,7 @@ const RAW_VAULT_SEEDS: VaultSeed[] = [
     bombName: 'Aetheris Lab Mineral Soak Sphere',
     shortBombStamp: 'AETHERIS 2%',
     eraGrooveEn: 'Gothic Quatrefoil Half-Clear 24K Gold Window',
-    eraGrooveTh: 'ร่องหน้าต่างกอธิคครึ่งใสเผยทองคำ 24K',
+    eraGrooveTh: 'ร่องหน้าต่างกอธิคเผยประกายทองคำ 24K',
     eraPigmentEn: 'Slate Charcoal & Honed Stone Cream',
     eraPigmentTh: 'เทาศิลาเข้มตัดครีมหินปูน',
     soapTopHex: '#3B4248',
@@ -1251,8 +1251,8 @@ export const VAULT_PAIRED_FORMULATIONS: VaultPairedFormulation[] = RAW_VAULT_SEE
     grooveKind,
     grooveLabelEn: grooveMeta.en,
     grooveLabelTh: grooveMeta.th,
-    halfSplitEn: 'Bar: 50/50 Half-Transparent Botanical Crystal · Bath Bomb: Transparent Mineral Salt Crystals + 24K Gold Leaf',
-    halfSplitTh: 'สบู่ก้อน: ครึ่งใสครึ่งครีม 50/50 · บาธบอมบ์: ผลึกเกลือแร่ใส + ทองคำเปลว 24K',
+    halfSplitEn: 'Bar: Luminous Botanical Crystal & Whipped Butter · Bath Bomb: Mineral Salt Crystals + 24K Gold Leaf',
+    halfSplitTh: 'สบู่ก้อน: คริสตัลพฤกษาและครีมบัตเตอร์ · บาธบอมบ์: ผลึกเกลือแร่ใส + ทองคำเปลว 24K',
     gentleBubbleSeal: 'GentleBubble',
     eraGrooveEn,
     eraGrooveTh,
@@ -1268,7 +1268,7 @@ export const VAULT_PAIR_BY_ID = new Map<string, VaultPairedFormulation>(
 );
 
 // 5 Special Era-Dedicated Roman-Grooved Marble Coffrets — 1 Bespoke Chest per Art Era
-// Each coffret gathers 1 Bright + 1 Dark + 1 Events matched bar & sphere pairing + 1 natural loofah + 1 matching 50/50 candle
+// Each coffret gathers 1 Bright + 1 Dark + 1 Events matched bar & sphere pairing + 1 natural loofah + 1 botanical scented candle
 export const VAULT_MARBLE_BOXES: VaultMarbleBoxEdition[] = [
   {
     id: 'vault-marble-obsidian',
@@ -1277,12 +1277,12 @@ export const VAULT_MARBLE_BOXES: VaultMarbleBoxEdition[] = [
     victorianGroove: 'imperial-ribbed',
     titleEn: 'Medieval Heraldic Roman Nero Marble Coffret · 3 Bars + 3 Bombs',
     titleTh: 'หีบหินอ่อนดำร่องเสาโรมันยุคกลาง · สบู่ 3 ก้อน + บอมบ์ 3 ลูก',
-    themeLabelEn: 'CHAPTER I · MEDIEVAL · 1 LOOFAH + 1 CANDLE 50/50',
-    themeLabelTh: 'บทที่ I · ยุคกลาง · บวบ 1 + เทียนหอม 50/50',
+    themeLabelEn: 'CHAPTER I · MEDIEVAL · 1 LOOFAH + 1 BOTANICAL CANDLE',
+    themeLabelTh: 'บทที่ I · ยุคกลาง · บวบ 1 + เทียนหอมกลิ่นพฤกษา',
     descEn:
-      'Roman-fluted Nero Marquina black marble chest with 24k gold-leaf trim—housing Bright, Dark, and Events pairs with 1 charcoal loofah and 1 matching 50/50 velvet cacao candle.',
+      'Roman-fluted Nero Marquina black marble chest with 24K gold-leaf trim—housing Bright, Dark, and Events pairs with 1 charcoal loofah and 1 velvet cacao botanical candle.',
     descTh:
-      'หีบหินอ่อนดำเนโรเซาะร่องเสาโรมันประดับทองคำเปลว—บรรจุคู่ไบรท์ · ดาร์ก · อีเวนต์ พร้อมบวบธรรมชาติ 1 ชิ้น และเทียนหอม 50/50 กลิ่นโกโก้อำพัน',
+      'หีบหินอ่อนดำเนโรเซาะร่องเสาโรมันประดับทองคำเปลว—บรรจุคู่ไบรท์ · ดาร์ก · อีเวนต์ พร้อมบวบธรรมชาติ 1 ชิ้น และเทียนหอมกลิ่นพฤกษาโกโก้อำพัน',
     grooveDetailEn: 'Roman-Style Fluted Nero Columns & Gothic Relief',
     grooveDetailTh: 'ร่องเสาโรมันบนหินอ่อนดำและซุ้มโค้งกอธิค',
     imageUrl: eraMedievalCoffretImg,
@@ -1297,12 +1297,12 @@ export const VAULT_MARBLE_BOXES: VaultMarbleBoxEdition[] = [
     victorianGroove: 'fluted-crest',
     titleEn: 'Renaissance Florentine Roman Calacatta Coffret · 3 Bars + 3 Bombs',
     titleTh: 'หีบหินอ่อนขาวร่องเสาโรมันเรอเนซองส์ · สบู่ 3 ก้อน + บอมบ์ 3 ลูก',
-    themeLabelEn: 'CHAPTER II · RENAISSANCE · 1 LOOFAH + 1 CANDLE 50/50',
-    themeLabelTh: 'บทที่ II · เรอเนซองส์ · บวบ 1 + เทียนหอม 50/50',
+    themeLabelEn: 'CHAPTER II · RENAISSANCE · 1 LOOFAH + 1 BOTANICAL CANDLE',
+    themeLabelTh: 'บทที่ II · เรอเนซองส์ · บวบ 1 + เทียนหอมกลิ่นพฤกษา',
     descEn:
-      'Hand-carved white-and-gold Calacatta marble chest bordered in Roman-fluted pilasters—carrying Bright, Dark, and Events mineral crystal pairs with 1 sunlit loofah and 1 mango 50/50 candle.',
+      'Hand-carved white-and-gold Calacatta marble chest bordered in Roman-fluted pilasters—carrying Bright, Dark, and Events mineral crystal pairs with 1 sunlit loofah and 1 mango botanical candle.',
     descTh:
-      'หีบหินอ่อนขาวคาลากัตตาเซาะร่องเสาโรมันฟลอเรนซ์—บรรจุคู่ไบรท์ · ดาร์ก · อีเวนต์ พร้อมบวบธรรมชาติ 1 ชิ้น และเทียนหอม 50/50 กลิ่นมะม่วงซิตรัส',
+      'หีบหินอ่อนขาวคาลากัตตาเซาะร่องเสาโรมันฟลอเรนซ์—บรรจุคู่ไบรท์ · ดาร์ก · อีเวนต์ พร้อมบวบธรรมชาติ 1 ชิ้น และเทียนหอมกลิ่นพฤกษามะม่วงซิตรัส',
     grooveDetailEn: 'Roman-Style Fluted Column Grooves & Florentine Gold Cameo',
     grooveDetailTh: 'ร่องเสาโรมันแกะสลักและจี้คามีโอทองคำฟลอเรนซ์',
     imageUrl: eraRenaissanceCoffretImg,
@@ -1317,12 +1317,12 @@ export const VAULT_MARBLE_BOXES: VaultMarbleBoxEdition[] = [
     victorianGroove: 'botanical-scroll',
     titleEn: 'Baroque Roman-Fluted Chiaroscuro Coffret · 3 Bars + 3 Bombs',
     titleTh: 'หีบหินอ่อนดำร่องเสาโรมันบาโรก · สบู่ 3 ก้อน + บอมบ์ 3 ลูก',
-    themeLabelEn: 'CHAPTER III · BAROQUE · 1 LOOFAH + 1 CANDLE 50/50',
-    themeLabelTh: 'บทที่ III · บาโรก · บวบ 1 + เทียนหอม 50/50',
+    themeLabelEn: 'CHAPTER III · BAROQUE · 1 LOOFAH + 1 BOTANICAL CANDLE',
+    themeLabelTh: 'บทที่ III · บาโรก · บวบ 1 + เทียนหอมกลิ่นพฤกษา',
     descEn:
-      'Opulent dark marble coffret with Roman-fluted column sides—uniting Bright, Dark, and Events botanical pairs with 1 woven loofah and 1 matching 50/50 dark cacao-amber candle.',
+      'Opulent dark marble coffret with Roman-fluted column sides—uniting Bright, Dark, and Events botanical pairs with 1 woven loofah and 1 matching dark cacao-amber botanical candle.',
     descTh:
-      'หีบหินอ่อนดำร่องเสาโรมันสลักเถาบาโรกทองคำ—รวบรวมคู่ไบรท์ · ดาร์ก · อีเวนต์ พร้อมบวบธรรมชาติ 1 ชิ้น และเทียนหอม 50/50 กลิ่นดาร์กโกโก้',
+      'หีบหินอ่อนดำร่องเสาโรมันสลักเถาบาโรกทองคำ—รวบรวมคู่ไบรท์ · ดาร์ก · อีเวนต์ พร้อมบวบธรรมชาติ 1 ชิ้น และเทียนหอมกลิ่นพฤกษาดาร์กโกโก้',
     grooveDetailEn: 'Roman Fluting & Baroque Gilded Acanthus Scrolls',
     grooveDetailTh: 'ร่องเสาโรมันและลายเถาบาโรกทองคำสลักนูน',
     imageUrl: eraBaroqueCoffretImg,
@@ -1337,12 +1337,12 @@ export const VAULT_MARBLE_BOXES: VaultMarbleBoxEdition[] = [
     victorianGroove: 'crown-filigree',
     titleEn: 'Romanticism Rose Roman Marble Coffret · 3 Bars + 3 Bombs',
     titleTh: 'หีบหินอ่อนชมพูร่องเสาโรมันโรแมนติก · สบู่ 3 ก้อน + บอมบ์ 3 ลูก',
-    themeLabelEn: 'CHAPTER IV · ROMANTICISM · 1 LOOFAH + 1 CANDLE 50/50',
-    themeLabelTh: 'บทที่ IV · โรแมนติก · บวบ 1 + เทียนหอม 50/50',
+    themeLabelEn: 'CHAPTER IV · ROMANTICISM · 1 LOOFAH + 1 BOTANICAL CANDLE',
+    themeLabelTh: 'บทที่ IV · โรแมนติก · บวบ 1 + เทียนหอมกลิ่นพฤกษา',
     descEn:
-      'Warm rose-veined marble chest carved with Roman vertical grooves—holding Bright, Dark, and Events crystal pairs alongside 1 silk loofah and 1 matching 50/50 sunlit nectar candle.',
+      'Warm rose-veined marble chest carved with Roman vertical grooves—holding Bright, Dark, and Events crystal pairs alongside 1 silk loofah and 1 matching sunlit nectar botanical candle.',
     descTh:
-      'หีบหินอ่อนลายแร่ชมพูเซาะร่องเสาโรมันและริ้วโรสโกลด์—บรรจุคู่ไบรท์ · ดาร์ก · อีเวนต์ พร้อมบวบธรรมชาติ 1 ชิ้น และเทียนหอม 50/50 เข้าคู่สีและกลิ่น',
+      'หีบหินอ่อนลายแร่ชมพูเซาะร่องเสาโรมันและริ้วโรสโกลด์—บรรจุคู่ไบรท์ · ดาร์ก · อีเวนต์ พร้อมบวบธรรมชาติ 1 ชิ้น และเทียนหอมกลิ่นพฤกษาเข้าคู่สีและกลิ่น',
     grooveDetailEn: 'Roman Column Fluting & Rose-Gold Floral Trim',
     grooveDetailTh: 'ร่องเสาโรมันแนวตั้งและลายพฤกษาโรสโกลด์',
     imageUrl: eraRomanticismCoffretImg,
@@ -1357,12 +1357,12 @@ export const VAULT_MARBLE_BOXES: VaultMarbleBoxEdition[] = [
     victorianGroove: 'lattice-cameo',
     titleEn: 'Enlightenment Checkered Roman Marble Coffret · 3 Bars + 3 Bombs',
     titleTh: 'หีบหินอ่อนลายหมากรุกร่องเสาโรมันยุคภูมิธรรม · สบู่ 3 ก้อน + บอมบ์ 3 ลูก',
-    themeLabelEn: 'CHAPTER V · ENLIGHTENMENT · 1 LOOFAH + 1 CANDLE 50/50',
-    themeLabelTh: 'บทที่ V · ภูมิธรรม · บวบ 1 + เทียนหอม 50/50',
+    themeLabelEn: 'CHAPTER V · ENLIGHTENMENT · 1 LOOFAH + 1 BOTANICAL CANDLE',
+    themeLabelTh: 'บทที่ V · ภูมิธรรม · บวบ 1 + เทียนหอมกลิ่นพฤกษา',
     descEn:
-      'Inlaid ivory-and-slate checkered marble chest in Roman-fluted stone trim—carrying Bright, Dark, and Events pairs with 1 honeyed loofah and 1 champagne rose 50/50 candle.',
+      'Inlaid ivory-and-slate checkered marble chest in Roman-fluted stone trim—carrying Bright, Dark, and Events pairs with 1 honeyed loofah and 1 champagne rose botanical candle.',
     descTh:
-      'หีบหินอ่อนลายหมากรุกงาช้างเซาะร่องเสาโรมันนีโอคลาสสิก—บรรจุคู่ไบรท์ · ดาร์ก · อีเวนต์ พร้อมบวบธรรมชาติ 1 ชิ้น และเทียนหอม 50/50 กลิ่นแชมเปญกุหลาบ',
+      'หีบหินอ่อนลายหมากรุกงาช้างเซาะร่องเสาโรมันนีโอคลาสสิก—บรรจุคู่ไบรท์ · ดาร์ก · อีเวนต์ พร้อมบวบธรรมชาติ 1 ชิ้น และเทียนหอมกลิ่นพฤกษาแชมเปญกุหลาบ',
     grooveDetailEn: 'Roman Column Grooves & Neoclassical Cameo Carving',
     grooveDetailTh: 'ร่องเสาโรมันและจี้คามีโอนีโอคลาสสิกสลักมือ',
     imageUrl: eraEnlightenmentCoffretImg,

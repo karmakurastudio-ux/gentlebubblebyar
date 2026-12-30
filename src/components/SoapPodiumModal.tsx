@@ -404,10 +404,10 @@ export const SoapPodiumModal: React.FC<SoapPodiumModalProps> = ({
                         });
                       }}
                       aria-label={`${t.zoom4kLabel} ${display.name}`}
-                      className="absolute top-3 right-3 z-30 px-2.5 h-8 rounded-full bg-black/70 hover:bg-black/90 text-white text-[11px] font-bold inline-flex items-center gap-1 border border-white/25 backdrop-blur-sm transition-colors cursor-pointer"
+                      title={t.zoom4kLabel}
+                      className="absolute top-3 right-3 z-30 w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 text-white inline-flex items-center justify-center border border-white/25 backdrop-blur-sm transition-colors cursor-pointer"
                     >
-                      <ZoomIn className="w-3.5 h-3.5" />
-                      <span>4K</span>
+                      <ZoomIn className="w-4 h-4" aria-hidden="true" />
                     </button>
                   )}
                 </motion.div>

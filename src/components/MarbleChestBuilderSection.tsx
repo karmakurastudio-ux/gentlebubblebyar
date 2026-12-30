@@ -189,8 +189,8 @@ export const MarbleChestBuilderSection: React.FC<MarbleChestBuilderSectionProps>
             </h2>
             <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
               {lang === 'th'
-                ? 'เลือกหีบหินอ่อนแท้ สบู่ทองคำ 50/50 บาธบอมบ์แร่ธาตุ และเทียนหอม 50/50 พร้อมใยบวบธรรมชาติและบริการสลักเลเซอร์ฟรี คำนวณราคาสดทันที'
-                : 'Pair your hand-carved marble chest with a 50/50 24k gold soap bar, mineral bath bomb, matching 50/50 candle, natural loofah, and complimentary laser engraving.'}
+                ? 'เลือกหีบหินอ่อนแท้ สบู่ทองคำ 24K บาธบอมบ์แร่ธาตุ และเทียนหอมกลิ่นพฤกษา พร้อมใยบวบธรรมชาติและบริการสลักเลเซอร์ฟรี คำนวณราคาสดทันที'
+                : 'Pair your hand-carved marble chest with a 24K gold botanical soap bar, mineral bath bomb, botanical scented candle, natural loofah, and complimentary laser engraving.'}
             </p>
           </div>
 
@@ -271,7 +271,7 @@ export const MarbleChestBuilderSection: React.FC<MarbleChestBuilderSectionProps>
             <div className="luxury-3d-card p-4 sm:p-5 bg-[var(--surface-card)] border border-[var(--border)] space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-serif text-base sm:text-lg font-semibold text-[var(--ink)]">
-                  {lang === 'th' ? '2. เลือกสบู่ทองคำ 50/50 และขนาดก้อน' : '2. Select 50/50 Gold Soap & Size'}
+                  {lang === 'th' ? '2. เลือกสบู่ทองคำ 24K และขนาดก้อน' : '2. Select 24K Gold Bar & Size'}
                 </h3>
 
                 {/* Size Tier Pills */}
@@ -433,8 +433,8 @@ export const MarbleChestBuilderSection: React.FC<MarbleChestBuilderSectionProps>
                   <Flame className="w-4 h-4" style={{ color: accentHex }} />
                   <span>
                     {lang === 'th'
-                      ? '4. เทียนหอม 50/50 + สลักเลเซอร์ฟรี'
-                      : '4. Matching 50/50 Candle & Complimentary Engraving'}
+                      ? '4. เทียนหอมกลิ่นพฤกษา + สลักเลเซอร์ฟรี'
+                      : '4. Botanical Scented Candle & Complimentary Engraving'}
                   </span>
                 </h3>
                 <span className="text-xs font-semibold text-[var(--muted)] tabular-figures">
@@ -537,7 +537,7 @@ export const MarbleChestBuilderSection: React.FC<MarbleChestBuilderSectionProps>
                     className="text-[10px] font-bold uppercase tracking-[0.14em]"
                     style={{ color: accentHex }}
                   >
-                    {lang === 'th' ? 'สรุปเซ็ตหีบหินอ่อนของคุณ' : 'Your Custom 4-Piece Quartet'}
+                    {lang === 'th' ? 'เซ็ตหีบหินอ่อน 4 ชิ้นของคุณ' : 'Your Custom 4-Piece Quartet'}
                   </p>
                   <h3 className="font-serif text-xl font-medium text-[var(--ink)] mt-0.5">
                     {lang === 'th' ? selectedChest.nameTh.split('(')[0].trim() : selectedChest.nameEn}
@@ -570,7 +570,7 @@ export const MarbleChestBuilderSection: React.FC<MarbleChestBuilderSectionProps>
                 <li className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-semibold text-[var(--ink)]">
-                      {lang === 'th' ? '2. สบู่ทองคำ 50/50' : '2. 50/50 Gold Soap Bar'}
+                      {lang === 'th' ? '2. สบู่ทองคำ 24K' : '2. 24K Gold Bar'}
                     </p>
                     <p className="text-[11px] text-[var(--muted)] truncate">
                       {soapDisplayName} ({soapSize === 'small' ? '100g' : soapSize === 'mega' ? '500g' : '200g'})
@@ -596,7 +596,7 @@ export const MarbleChestBuilderSection: React.FC<MarbleChestBuilderSectionProps>
                 <li className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-semibold text-[var(--ink)]">
-                      {lang === 'th' ? '4. เทียนหอม 50/50 + ใยบวบ' : '4. 50/50 Candle + Natural Loofah'}
+                      {lang === 'th' ? '4. เทียนหอมกลิ่นพฤกษา + ใยบวบ' : '4. Botanical Candle + Natural Loofah'}
                     </p>
                     <p className="text-[11px] text-[var(--muted)] truncate">{candleDisplayName}</p>
                   </div>

@@ -55,7 +55,7 @@ describe('bundleBuilder pure pricing and formatting', () => {
         bathBombId: 'bb-dark-red-wine',
         bathBombName: 'Red Wine Resveratrol Soak',
         candleLine: 'dark',
-        candleName: 'Velvet Cacao & Amber 50/50 Candle',
+        candleName: 'Velvet Cacao & Amber Botanical Candle',
         engravingText: 'HAPPY ANNIVERSARY',
       },
       'en',

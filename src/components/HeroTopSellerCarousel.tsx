@@ -5,14 +5,21 @@ import {
   Check,
   Eye,
   Flame,
+  Gift,
   Heart,
   Scale,
   ScrollText,
   ShoppingBag,
   Sparkles,
+  Truck,
   X,
   ZoomIn,
 } from 'lucide-react';
+import {
+  DELIVERY_OPTIONS,
+  DeliveryPreferenceId,
+  getDeliveryOption,
+} from '../utils/deliveryOptions';
 import {
   ALL_SOAP_CREATIONS,
   BRIGHT_5050_LINE,
@@ -83,6 +90,10 @@ interface HeroTopSellerCarouselProps {
   onAddVaultToBag?: (item: VaultPairedFormulation, variant: 'bar' | 'bomb' | 'pair') => void;
   mobilePriceMode?: MobilePriceDisplayMode;
   onChangeMobilePriceMode?: (next: MobilePriceDisplayMode) => void;
+  deliveryPreference?: DeliveryPreferenceId;
+  onChangeDeliveryPreference?: (next: DeliveryPreferenceId) => void;
+  giftNote?: string;
+  onChangeGiftNote?: (note: string) => void;
 }
 
 interface TopSellerCardData {
@@ -124,6 +135,10 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
   onAddVaultToBag,
   mobilePriceMode: controlledMobilePriceMode,
   onChangeMobilePriceMode,
+  deliveryPreference = 'bangkok-same-day',
+  onChangeDeliveryPreference,
+  giftNote = '',
+  onChangeGiftNote,
 }) => {
   const { lang, t, getSoapDisplay, translateIngredient } = useLanguage();
   const [quickViewItemId, setQuickViewItemId] = useState<string | null>(null);
@@ -524,15 +539,15 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                         })
                       }
                       aria-label={t.zoom4kLabel}
-                      className="absolute bottom-3 right-3 z-30 px-2.5 h-8 rounded-full bg-black/70 hover:bg-black/85 text-white text-[11px] font-semibold inline-flex items-center gap-1 border border-white/25 backdrop-blur-sm transition-colors cursor-pointer"
+                      title={t.zoom4kLabel}
+                      className="absolute bottom-3 right-3 z-30 w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 text-white inline-flex items-center justify-center border border-white/25 backdrop-blur-sm transition-colors cursor-pointer"
                     >
-                      <ZoomIn className="w-3.5 h-3.5" />
-                      <span>4K</span>
+                      <ZoomIn className="w-4 h-4" aria-hidden="true" />
                     </button>
                   )}
                 </div>
 
-                {/* Modal Right: Clean Simplified Product Details + Matching 50/50 Candle */}
+                {/* Modal Right: Clean Simplified Product Details + Delivery & Gift Options */}
                 <div className="sm:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-4">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2 pr-8">
@@ -540,7 +555,18 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                         className="text-[11px] font-semibold tracking-[0.14em] uppercase"
                         style={{ color: accentHex }}
                       >
-                        #{quickViewItem.rank} · {subBrandName} · {quickViewItem.eraTag}
+                        {quickViewItem.rank === 1
+                          ? lang === 'th'
+                            ? 'ขายดีอันดับ 1'
+                            : 'Bestseller'
+                          : quickViewItem.rank === 2
+                            ? lang === 'th'
+                              ? 'ผลิตจำนวนจำกัด'
+                              : 'Limited Batch'
+                            : lang === 'th'
+                              ? 'ทองคำเปลว 24K'
+                              : '24K Gold Leaf'}{' '}
+                        · {subBrandName}
                       </span>
                       <span className="font-serif text-base font-bold text-[var(--ink)] tabular-figures">
                         {formatThb(quickViewItem.price)}
@@ -593,7 +619,7 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                                 src: candle.imageUrl,
                                 alt: candleName,
                                 title: candleName,
-                                activeBadge: '50/50 Gel + Soy Candle',
+                                activeBadge: 'Botanical Gel & Soy Candle',
                               })
                             }
                             aria-label={candleName}
@@ -608,8 +634,8 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                               decoding="async"
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                             />
-                            <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/70 text-[8px] text-white font-bold">
-                              4K
+                            <span className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-black/65 text-white inline-flex items-center justify-center">
+                              <ZoomIn className="w-2.5 h-2.5" aria-hidden="true" />
                             </span>
                           </button>
                           <div className="min-w-0 flex-1">
@@ -625,6 +651,92 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                               {candleSplit} · {candleAroma}
                             </p>
                           </div>
+                        </div>
+                      );
+                    })()}
+
+                    {/* Delivery & Gift Options Block inside Quick View */}
+                    {(() => {
+                      const activeDelivery = getDeliveryOption(deliveryPreference);
+                      return (
+                        <div
+                          data-testid="quickview-delivery-gift-box"
+                          className="p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)]/75 space-y-2.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className="text-[10.5px] font-bold uppercase tracking-[0.12em] inline-flex items-center gap-1.5"
+                              style={{ color: accentHex }}
+                            >
+                              <Truck className="w-3.5 h-3.5" />
+                              <span>
+                                {lang === 'th' ? 'การจัดส่งและห่อของขวัญ' : 'Delivery & Gift Options'}
+                              </span>
+                            </span>
+                            <span className="text-[10.5px] font-semibold text-[var(--ink)] tabular-figures">
+                              {formatThb(activeDelivery.baseFeeThb)} ·{' '}
+                              {lang === 'th' ? 'ฟรีครบ ฿2,000' : 'Free ฿2,000+'}
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-3 gap-1">
+                            {DELIVERY_OPTIONS.map((opt) => {
+                              const selected = deliveryPreference === opt.id;
+                              return (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  onClick={() => onChangeDeliveryPreference?.(opt.id)}
+                                  className="px-2 py-1.5 rounded-lg text-[10px] font-semibold border transition-colors cursor-pointer truncate"
+                                  style={{
+                                    borderColor: selected ? accentHex : 'var(--border)',
+                                    backgroundColor: selected ? accentHex : 'var(--surface-card)',
+                                    color: selected ? accentTextHex : 'var(--ink)',
+                                  }}
+                                >
+                                  {lang === 'th' ? opt.shortLabelTh : opt.shortLabelEn}
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          <p className="text-[11px] text-[var(--muted)] leading-snug">
+                            {lang === 'th' ? activeDelivery.etaTh : activeDelivery.etaEn}
+                          </p>
+
+                          <div className="space-y-1">
+                            <label className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)] block">
+                              {lang === 'th'
+                                ? 'ข้อความการ์ดของขวัญ (ฟรี ห่อริบบิ้นผ้าซาติน)'
+                                : 'Complimentary Gift-Wrapping Note'}
+                            </label>
+                            <input
+                              type="text"
+                              maxLength={140}
+                              value={giftNote}
+                              onChange={(e) => onChangeGiftNote?.(e.target.value)}
+                              placeholder={
+                                lang === 'th'
+                                  ? 'เขียนคำอวยพรบนการ์ดของขวัญ...'
+                                  : 'Add a personal gift card note...'
+                              }
+                              className="w-full h-8 rounded-lg border border-[var(--border)] bg-[var(--surface-card)] px-2.5 text-[11px] text-[var(--ink)] placeholder:text-[var(--muted)]/75 focus:outline-none focus:border-[var(--accent)]"
+                            />
+                          </div>
+
+                          <a
+                            href="#marble-builder"
+                            onClick={() => setQuickViewItemId(null)}
+                            className="inline-flex items-center gap-1.5 text-[11px] font-semibold hover:underline"
+                            style={{ color: accentHex }}
+                          >
+                            <Gift className="w-3.5 h-3.5 shrink-0" />
+                            <span>
+                              {lang === 'th'
+                                ? 'จับคู่ในเซตหีบหินอ่อน 4 ชิ้น (ประหยัด 15%)'
+                                : 'Pair in a 4-Piece Marble Chest (-15%)'}
+                            </span>
+                          </a>
                         </div>
                       );
                     })()}
@@ -805,10 +917,10 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                                       })
                                     }
                                     aria-label={`${t.zoom4kLabel} ${item.name}`}
-                                    className="absolute bottom-2 right-2 px-2 h-6 rounded-full bg-black/70 hover:bg-black/85 text-white text-[10px] font-bold inline-flex items-center gap-1 border border-white/25 cursor-pointer"
+                                    title={t.zoom4kLabel}
+                                    className="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-black/65 hover:bg-black/85 text-white inline-flex items-center justify-center border border-white/25 cursor-pointer"
                                   >
-                                    <ZoomIn className="w-3 h-3" />
-                                    <span>4K</span>
+                                    <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
                                   </button>
                                 )}
                               </div>
@@ -1074,7 +1186,7 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                       height={384}
                       fallbackTitle={item.name}
                       fallbackGradient={item.fallbackGradient}
-                      priority={item.rank === 1}
+                      priority={item.rank <= 2}
                       eager={item.rank <= 3}
                       hoverZoom
                       className="w-full h-full object-cover"
@@ -1106,10 +1218,10 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                           });
                         }}
                         aria-label={`${t.zoom4kLabel} ${item.name}`}
-                        className="absolute top-2.5 right-2.5 z-30 px-2 h-7 rounded-full bg-black/65 hover:bg-black/85 text-white text-[10px] font-bold inline-flex items-center gap-1 border border-white/25 backdrop-blur-sm transition-colors cursor-pointer"
+                        title={t.zoom4kLabel}
+                        className="absolute top-2.5 right-2.5 z-30 w-7 h-7 rounded-full bg-black/60 hover:bg-black/80 text-white inline-flex items-center justify-center border border-white/25 backdrop-blur-sm transition-colors cursor-pointer"
                       >
-                        <ZoomIn className="w-3 h-3" aria-hidden="true" />
-                        <span>4K</span>
+                        <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     )}
 
@@ -1124,7 +1236,17 @@ export const HeroTopSellerCarousel: React.FC<HeroTopSellerCarouselProps> = ({
                           className="px-2 py-0.5 rounded-full text-[9.5px] font-bold tracking-wider uppercase shadow-sm"
                           style={{ backgroundColor: accentHex, color: accentTextHex }}
                         >
-                          #{item.rank} · {item.eraTag}
+                          {item.rank === 1
+                            ? lang === 'th'
+                              ? 'ขายดีอันดับ 1'
+                              : 'Bestseller'
+                            : item.rank === 2
+                              ? lang === 'th'
+                                ? 'ผลิตจำนวนจำกัด'
+                                : 'Limited Batch'
+                              : lang === 'th'
+                                ? 'ทองคำเปลว 24K'
+                                : '24K Gold Leaf'}
                         </span>
                         <span
                           className={`text-xs font-bold tabular-figures text-white drop-shadow ${

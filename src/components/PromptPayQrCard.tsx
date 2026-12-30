@@ -210,8 +210,8 @@ export const PromptPayQrCard: React.FC<PromptPayQrCardProps> = ({
                 <Check className="w-3.5 h-3.5" style={{ color: accentHex }} />
                 <span>
                   {lang === 'th'
-                    ? 'คัดลอกสรุปคำสั่งซื้อแล้ว วางส่งใน LINE / IG ได้เลย'
-                    : 'Order summary copied — ready to paste in LINE or IG'}
+                    ? 'คัดลอกรายละเอียดคำสั่งซื้อแล้ว วางส่งใน LINE / IG ได้เลย'
+                    : 'Order details copied — ready to paste in LINE or IG'}
                 </span>
               </>
             ) : (
@@ -219,8 +219,8 @@ export const PromptPayQrCard: React.FC<PromptPayQrCardProps> = ({
                 <Copy className="w-3.5 h-3.5 text-[var(--muted)]" />
                 <span>
                   {lang === 'th'
-                    ? 'คัดลอกสรุปคำสั่งซื้อและรายละเอียดสลักชื่อ'
-                    : 'Copy Order & Engraving Summary for Slip'}
+                    ? 'คัดลอกรายละเอียดคำสั่งซื้อและข้อความสลักชื่อ'
+                    : 'Copy Order & Engraving Details for Slip'}
                 </span>
               </>
             )}

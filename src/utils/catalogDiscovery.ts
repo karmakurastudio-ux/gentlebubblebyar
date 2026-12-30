@@ -14,6 +14,19 @@ export type ScentMoodFilter =
 
 export type CatalogKindFilter = 'all' | 'soap' | 'bath-bomb';
 
+export type InfusionFilter =
+  | 'all'
+  | 'gold-yellow'
+  | 'gold-rose'
+  | 'mineral-salt'
+  | 'vit-c';
+
+export type PriceRangeFilter =
+  | 'all'
+  | 'under-900'
+  | '900-1500'
+  | '1500-plus';
+
 export interface DiscoveryCatalogItem {
   id: string;
   kind: 'soap' | 'bath-bomb';
@@ -30,6 +43,8 @@ export interface DiscoveryCatalogItem {
   fallbackGradient: string;
   concerns: Exclude<SkinConcernFilter, 'all'>[];
   moods: Exclude<ScentMoodFilter, 'all'>[];
+  infusions?: Exclude<InfusionFilter, 'all'>[];
+  giftReady?: boolean;
 }
 
 export interface DiscoveryFilterCriteria {
@@ -37,6 +52,9 @@ export interface DiscoveryFilterCriteria {
   skinConcern: SkinConcernFilter;
   scentMood: ScentMoodFilter;
   kind: CatalogKindFilter;
+  infusion?: InfusionFilter;
+  priceRange?: PriceRangeFilter;
+  giftReadyOnly?: boolean;
 }
 
 const CONCERN_PATTERNS: Record<Exclude<SkinConcernFilter, 'all'>, RegExp> = {
@@ -61,6 +79,13 @@ const MOOD_PATTERNS: Record<Exclude<ScentMoodFilter, 'all'>, RegExp> = {
     /vetiver|ginseng|kelp|seaweed|dead\s*sea|salt|epsom|shiitake|garlic|herbal|mineral|wood|sage|โสม|สาหร่าย|เกลือ|แร่ธาตุ|สมุนไพร|เห็ด|หญ้าแฝก|ทะเล/i,
 };
 
+const INFUSION_PATTERNS: Record<Exclude<InfusionFilter, 'all'>, RegExp> = {
+  'gold-yellow': /yellow\s*gold|24k\s*gold|gold\s*leaf|saffron|ทองคำเปลว|เยลโลว์โกลด์/i,
+  'gold-rose': /rose\s*gold|pink\s*gold|rose\s*petal|champagne|โรสโกลด์/i,
+  'mineral-salt': /dead\s*sea|himalayan|epsom|kelp|sea\s*salt|mineral|เกลือ|เดดซี|แร่ธาตุ/i,
+  'vit-c': /vit[-\s]?c|vitamin\s*c|mango|strawberry|pomegranate|kojic|niacinamide|วิตามินซี/i,
+};
+
 export function classifySkinConcerns(text: string): Exclude<SkinConcernFilter, 'all'>[] {
   const matched: Exclude<SkinConcernFilter, 'all'>[] = [];
   (Object.keys(CONCERN_PATTERNS) as Array<Exclude<SkinConcernFilter, 'all'>>).forEach((key) => {
@@ -81,6 +106,23 @@ export function classifyScentMoods(text: string): Exclude<ScentMoodFilter, 'all'
   return matched.length > 0 ? matched : ['herbal-mineral'];
 }
 
+export function classifyInfusions(text: string): Exclude<InfusionFilter, 'all'>[] {
+  const matched: Exclude<InfusionFilter, 'all'>[] = [];
+  (Object.keys(INFUSION_PATTERNS) as Array<Exclude<InfusionFilter, 'all'>>).forEach((key) => {
+    if (INFUSION_PATTERNS[key].test(text)) {
+      matched.push(key);
+    }
+  });
+  return matched.length > 0 ? matched : ['gold-yellow'];
+}
+
+export function matchesPriceRange(priceThb: number, range: PriceRangeFilter = 'all'): boolean {
+  if (range === 'under-900') return priceThb < 900;
+  if (range === '900-1500') return priceThb >= 900 && priceThb <= 1500;
+  if (range === '1500-plus') return priceThb > 1500;
+  return true;
+}
+
 export function filterDiscoveryItems(
   items: readonly DiscoveryCatalogItem[],
   criteria: DiscoveryFilterCriteria,
@@ -90,6 +132,10 @@ export function filterDiscoveryItems(
     .toLowerCase()
     .split(/\s+/)
     .filter(Boolean);
+
+  const infusion = criteria.infusion ?? 'all';
+  const priceRange = criteria.priceRange ?? 'all';
+  const giftReadyOnly = Boolean(criteria.giftReadyOnly);
 
   return items.filter((item) => {
     if (criteria.kind !== 'all' && item.kind !== criteria.kind) {
@@ -101,6 +147,23 @@ export function filterDiscoveryItems(
     }
 
     if (criteria.scentMood !== 'all' && !item.moods.includes(criteria.scentMood)) {
+      return false;
+    }
+
+    if (infusion !== 'all') {
+      const itemInfusions =
+        item.infusions ??
+        classifyInfusions(`${item.nameEn} ${item.subtitleEn} ${item.ingredientsText} ${item.benefitText}`);
+      if (!itemInfusions.includes(infusion)) {
+        return false;
+      }
+    }
+
+    if (!matchesPriceRange(item.priceThb, priceRange)) {
+      return false;
+    }
+
+    if (giftReadyOnly && !(item.giftReady ?? item.line === 'holiday')) {
       return false;
     }
 
@@ -126,11 +189,18 @@ export function filterDiscoveryItems(
   });
 }
 
+export function countActiveDiscoveryFilters(criteria: DiscoveryFilterCriteria): number {
+  let count = 0;
+  if (criteria.query.trim().length > 0) count += 1;
+  if (criteria.skinConcern !== 'all') count += 1;
+  if (criteria.scentMood !== 'all') count += 1;
+  if (criteria.kind !== 'all') count += 1;
+  if (criteria.infusion && criteria.infusion !== 'all') count += 1;
+  if (criteria.priceRange && criteria.priceRange !== 'all') count += 1;
+  if (criteria.giftReadyOnly) count += 1;
+  return count;
+}
+
 export function hasActiveDiscoveryFilters(criteria: DiscoveryFilterCriteria): boolean {
-  return (
-    criteria.query.trim().length > 0 ||
-    criteria.skinConcern !== 'all' ||
-    criteria.scentMood !== 'all' ||
-    criteria.kind !== 'all'
-  );
+  return countActiveDiscoveryFilters(criteria) > 0;
 }

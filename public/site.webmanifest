@@ -1,14 +1,14 @@
 {
-  "name": "GentleBubble by AR — 24k Gold Scrub Soaps & Vitamin Bath Bombs",
+  "name": "GentleBubble by AR | 24K Gold Scrub Soaps & Bath Bombs",
   "short_name": "GentleBubble",
-  "description": "Artisanal Bangkok savonnerie crafting 50/50 translucent crystal & whipped organic butter 24k gold scrub soaps, mineral salt bath bombs, matching aromatic candles, and carved marble coffrets.",
+  "description": "GentleBubble by AR Bangkok artisanal bath rituals: 24K gold botanical scrub soaps, whipped butter bars, mineral & vitamin bath bombs, and carved marble chests.",
   "id": "https://gentlebubblebyar.com/",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FAF6F0",
-  "theme_color": "#7360A8",
+  "background_color": "#FAF7F0",
+  "theme_color": "#4E7A51",
   "lang": "th",
   "dir": "ltr",
   "categories": ["shopping", "lifestyle", "beauty"],
@@ -43,7 +43,7 @@
   ],
   "shortcuts": [
     {
-      "name": "Signature 50/50 Soaps",
+      "name": "Signature 24K Gold Soaps",
       "short_name": "Soaps",
       "url": "/?category=soaps",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]

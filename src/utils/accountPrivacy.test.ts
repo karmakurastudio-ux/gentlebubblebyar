@@ -37,7 +37,7 @@ describe('accountPrivacy, feminine avatars, and Lottie bird integrity', () => {
       wishlistIds: ['bright-coconut-pearl'],
       viewedRituals: [
         {
-          title: 'Coconut Pearl 50/50',
+          title: 'Coconut Pearl 24K Gold Bar',
           priceThb: 1000,
           viewedAtMs: Date.parse('2026-06-01T10:00:00Z'),
         },

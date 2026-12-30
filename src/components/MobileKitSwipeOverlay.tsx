@@ -233,10 +233,10 @@ export const MobileKitSwipeOverlay: React.FC<MobileKitSwipeOverlayProps> = ({
                               })
                             }
                             aria-label={`${t.zoom4kLabel} ${soapDisplay.name}`}
-                            className="absolute top-1.5 right-1.5 px-1.5 h-5 rounded-full bg-black/75 text-white text-[9px] font-bold inline-flex items-center gap-0.5 border border-white/25 cursor-pointer"
+                            title={t.zoom4kLabel}
+                            className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white inline-flex items-center justify-center border border-white/25 cursor-pointer"
                           >
-                            <ZoomIn className="w-2.5 h-2.5" />
-                            <span>4K</span>
+                            <ZoomIn className="w-3 h-3" aria-hidden="true" />
                           </button>
                         )}
                         <div className="absolute inset-x-0 bottom-0 p-1.5 bg-gradient-to-t from-black/88 via-black/45 to-transparent text-white">
@@ -309,10 +309,10 @@ export const MobileKitSwipeOverlay: React.FC<MobileKitSwipeOverlayProps> = ({
                               })
                             }
                             aria-label={`${t.zoom4kLabel} ${lang === 'th' ? kit.chestTitleTh : kit.chestTitleEn}`}
-                            className="absolute top-1.5 right-1.5 px-1.5 h-5 rounded-full bg-black/75 text-white text-[9px] font-bold inline-flex items-center gap-0.5 border border-white/25 cursor-pointer"
+                            title={t.zoom4kLabel}
+                            className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white inline-flex items-center justify-center border border-white/25 cursor-pointer"
                           >
-                            <ZoomIn className="w-2.5 h-2.5" />
-                            <span>4K</span>
+                            <ZoomIn className="w-3 h-3" aria-hidden="true" />
                           </button>
                         )}
                         <div className="absolute inset-x-0 bottom-0 p-1.5 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-white">

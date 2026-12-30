@@ -27,9 +27,9 @@
     "customBrassEngraving": true
   },
   "signatureArchitecture": {
-    "soaps": "50% translucent botanical crystal gel with 24k gold leaf + 50% opaque whipped organic butter cream with carved diagonal grooves and GentleBubble seal",
+    "soaps": "Translucent botanical crystal gel with 24k gold leaf paired with whipped organic butter cream, carved diagonal grooves, and GentleBubble seal",
     "bathBombs": "Spiral-grooved fast-dissolve mineral spheres finished with translucent Himalayan/Epsom bath salt crystals and 24k gold leaf",
-    "candles": "Color-matched 50/50 clear botanical gel wax and fluted aromatic soy wax (48-52 hour burn)",
+    "candles": "Color-matched botanical gel wax and fluted aromatic soy wax candles (48-52 hour burn)",
     "gifting": "Carved Calacatta white, Nero Marquina dark, and checkered marble keepsake coffrets with natural loofah scrubbers and custom brass engraving"
   },
   "collections": [
@@ -60,7 +60,7 @@
     {
       "slug": "category-2",
       "url": "https://gentlebubblebyar.com/?category=category-2",
-      "name": "5 Bright Dual-Accent 50/50 Crystal & Butter Soaps",
+      "name": "5 Bright Dual-Accent Crystal & Butter 24K Gold Soaps",
       "priceRangeThb": [600, 2500],
       "moods": ["Sunlit Honey & Rose", "Violet & Burgundy", "Navy & Olive", "Peach & Mint", "Turquoise & Amber"],
       "heroImage": "https://gentlebubblebyar.com/gallery-photos/bright_half_yellow_pink_1796177568959.jpg"

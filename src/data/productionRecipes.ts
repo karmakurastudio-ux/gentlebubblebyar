@@ -100,7 +100,7 @@ function formatGrams(g: number): string {
 function detectSoapWeightTier(cartKey: string): { label: string; grams: number } {
   if (cartKey.endsWith('__small')) return { label: '100g Travel Cut', grams: 100 };
   if (cartKey.endsWith('__mega')) return { label: '300g Atelier Reserve Block', grams: 300 };
-  return { label: '150g Architectural 50/50 Bar', grams: 150 };
+  return { label: '150g Sculpted 24K Gold Bar', grams: 150 };
 }
 
 function detectBombPackCount(cartKey: string): { label: string; spheresPerUnit: number } {
@@ -146,7 +146,7 @@ function buildSoapBlueprint(
     {
       id: `${orderPrefix}_mold`,
       category: '3d-mold',
-      label: `3D Print Architectural 50/50 Mold (${tier.label}) + Brass Stamp Die "${stampText}"`,
+      label: `3D Print Dual-Layer Sculpted Mold (${tier.label}) + Brass Stamp Die "${stampText}"`,
       amount: `${Math.min(quantity, 4)} cavity mold set`,
       orderNeeded: true,
     },
@@ -224,7 +224,7 @@ function buildSoapBlueprint(
       id: `${orderPrefix}_s1`,
       stepNumber: 1,
       phase: '3d-print',
-      title: `3D Print 50/50 Mold Cavity & Engraving Stamp Die`,
+      title: `3D Print Dual-Layer Mold Cavity & Engraving Stamp Die`,
       actionDetail: `Print food-safe PETG master housing (${tier.label}) with vertical split baffle & engraved relief plate reading "${stampText}". Pour platinum-cure silicone liner if printing new cavity.`,
       durationBadge: 'Print ~1 hr 40 min',
       tempOrSetting: '0.16mm layer · 240°C PETG',
@@ -265,7 +265,7 @@ function buildSoapBlueprint(
         ? `Deep Freeze Release (45 min) + Press & Cure 30 Days`
         : `Deep Freeze Flash Release (-18°C · 45 min) + 48h Rack Harden`,
       actionDetail: hasOatsOrHoney
-        ? `Transfer sealed mold to Deep Freezer (-18°C) for 45 mins for crisp 50/50 edge release. Demold onto breathable cedar racks and press/cure 30 days at 20°C / 45% RH so moisture stabilizes cleanly.`
+        ? `Transfer sealed mold to Deep Freezer (-18°C) for 45 mins for crisp seam release. Demold onto breathable cedar racks and press/cure 30 days at 20°C / 45% RH so moisture stabilizes cleanly.`
         : `Chill in Deep Freezer (-18°C) for 45 mins so translucent crystal pops free without clouding. Rest 48 hrs on drying trays before wrapping.`,
       durationBadge: hasOatsOrHoney ? 'Freeze 45m + Cure 30d' : 'Freeze 45m + Cure 48h',
       tempOrSetting: '-18°C Flash · 20°C Cure',
@@ -275,7 +275,7 @@ function buildSoapBlueprint(
       stepNumber: 6,
       phase: 'finishing',
       title: `Stamp "${stampText}", Gild Gold Leaf & Seal`,
-      actionDetail: `Press warmed brass die ("${stampText}") cleanly onto beveled bar face. Apply ${isGoldLeaf ? goldLeafType : soap.luxuryInlay.label} delicately along the 50/50 divide, wrap in vintage glassine parchment, and seal.`,
+      actionDetail: `Press warmed brass die ("${stampText}") cleanly onto beveled bar face. Apply ${isGoldLeaf ? goldLeafType : soap.luxuryInlay.label} delicately along the botanical crystal seam, wrap in vintage glassine parchment, and seal.`,
       durationBadge: 'Finish 10 min / bar',
     },
   ];
@@ -291,7 +291,7 @@ function buildSoapBlueprint(
     unitWeightGrams: tier.grams,
     totalBatchGrams: totalGrams,
     cureMethod,
-    moldSpec: `3D-Printed 50/50 Vertical Split Block (${tier.label})`,
+    moldSpec: `3D-Printed Dual-Layer Botanical Block (${tier.label})`,
     engravingStamp: stampText,
     goldLeafSpec: isGoldLeaf ? `${goldLeafType} × ${goldSheetsNeeded} sheets` : soap.luxuryInlay.label,
     pressDuration,
@@ -486,7 +486,7 @@ function buildVaultPairBlueprint(
       label: `3D Print ${grooveLabel} + "GentleBubble" Emblem Plate & Stamp (${
         includesBar ? `Bar "${pair.shortBarStamp}"` : ''
       }${includesBar && includesBomb ? ' + ' : ''}${includesBomb ? `Bomb "${pair.shortBombStamp}"` : ''})`,
-      amount: `${includesBar && includesBomb ? '2 matched 50/50 dies' : '1 half-clear mold die'}`,
+      amount: `${includesBar && includesBomb ? '2 matched botanical dies' : '1 translucent mold die'}`,
       orderNeeded: true,
     },
     {
@@ -577,7 +577,7 @@ function buildVaultPairBlueprint(
             id: `${orderPrefix}_s3`,
             stepNumber: 3,
             phase: 'compounding' as const,
-            title: `Pour 50/50 Half-Translucent Bar (${pair.brandName} · ${formatGrams(barGrams)})`,
+            title: `Pour Crystal & Butter Botanical Bar (${pair.brandName} · ${formatGrams(barGrams)})`,
             actionDetail: `Pour high-clarity glycerine (${formatGrams(glycerinGrams)}) into translucent window at 58°C; suspend ${goldLeafLabel} ribbons along deep 3D grooves. Pour opaque butter half (${formatGrams(creamGrams)}) debossed with "GentleBubble" emblem at 54°C.`,
             durationBadge: 'Batch 30 min',
             tempOrSetting: '54–68°C · pH 5.5',
@@ -659,7 +659,7 @@ export function resolveBlueprintForOrderItem(
       .filter((x): x is ProductMakerBlueprint => x !== null);
 
     const totalBatchGrams = subItems.reduce((s, b) => s + b.totalBatchGrams, 0);
-    const ribbonChoice = item.scentName || 'Champagne Silk Ribbon · Loofah & 50/50 Candle';
+    const ribbonChoice = item.scentName || 'Champagne Silk Ribbon · Loofah & Botanical Candle';
     const engraving = item.giftNote || 'GENTLEBUBBLE BY AR';
 
     const steps: ProductionStep[] = [
@@ -677,7 +677,7 @@ export function resolveBlueprintForOrderItem(
         stepNumber: 2,
         phase: 'procurement',
         title: `Order / Stage Marble Chest, 24k Gold Leaf, 1 Loofah, 1 Candle & Brass Plaque`,
-        actionDetail: `Order/pull ${vaultBox.titleEn} chest, 1 loofah pad + 1 matching 50/50 aromatic candle (${ribbonChoice}), silk ribbon swatch, and engravable solid brass plaque reading "${engraving}".`,
+        actionDetail: `Order/pull ${vaultBox.titleEn} chest, 1 loofah pad + 1 matching botanical scented candle (${ribbonChoice}), silk ribbon swatch, and engravable solid brass plaque reading "${engraving}".`,
         durationBadge: 'Prep 25 min',
       },
       {
@@ -685,7 +685,7 @@ export function resolveBlueprintForOrderItem(
         stepNumber: 3,
         phase: 'compounding',
         title: `Compound All 3 Vault Pairings (3 Bars + 3 Matching Bath Bombs)`,
-        actionDetail: `Follow the 3 linked sub-recipes below (${subItems.map((s) => s.title.split('·')[0].trim()).join(', ')}) — pour glycerin/cream 50/50 bars and compress matching mineral bath spheres.`,
+        actionDetail: `Follow the 3 linked sub-recipes below (${subItems.map((s) => s.title.split('·')[0].trim()).join(', ')}) — pour botanical crystal & butter bars and compress matching mineral bath spheres.`,
         durationBadge: 'Batch ~2 hrs',
       },
       {
@@ -702,7 +702,7 @@ export function resolveBlueprintForOrderItem(
         stepNumber: 5,
         phase: 'finishing',
         title: `Laser-Engrave Brass Plaque "${engraving}", Assemble & Wax Seal`,
-        actionDetail: `Seat the 3 glassine-wrapped bars, 3 sealed spheres, 1 natural loofah disc, and 1 50/50 aromatic candle into compartments. Affix engraved brass plaque ("${engraving}"), tie ribbon (${ribbonChoice}), and stamp molten Maison wax seal.`,
+        actionDetail: `Seat the 3 glassine-wrapped bars, 3 sealed spheres, 1 natural loofah disc, and 1 botanical scented candle into compartments. Affix engraved brass plaque ("${engraving}"), tie ribbon (${ribbonChoice}), and stamp molten Maison wax seal.`,
         durationBadge: 'Assembly 20 min',
       },
     ];
@@ -735,7 +735,7 @@ export function resolveBlueprintForOrderItem(
         {
           id: `${orderPrefix}_loofah`,
           category: 'packaging',
-          label: `1 Natural Loofah + 1 50/50 Candle + Silk Ribbon (${ribbonChoice})`,
+          label: `1 Natural Loofah + 1 Botanical Candle + Silk Ribbon (${ribbonChoice})`,
           amount: `${qty} loofah + ${qty} candle + ${qty} brass plaque`,
           orderNeeded: true,
         },
@@ -752,7 +752,7 @@ export function resolveBlueprintForOrderItem(
     };
   }
 
-  // 2. Check Soap Marble Cases (10 Soaps + 1 Loofah + 1 50/50 Candle)
+  // 2. Check Soap Marble Cases (10 Soaps + 1 Loofah + 1 Botanical Candle)
   const soapCase = MARBLE_CASSETTE_SETS.find((c) => c.id === item.editionId);
   if (soapCase) {
     const childIds = [...soapCase.brightRowIds, ...soapCase.darkRowIds, ...(soapCase.holidayRowIds ?? [])];
@@ -793,7 +793,7 @@ export function resolveBlueprintForOrderItem(
         {
           id: `${orderPrefix}_loofah`,
           category: 'packaging',
-          label: `1 Natural Loofah + 1 Matching 50/50 Candle + Brass Plaque "${engraving}"`,
+          label: `1 Natural Loofah + 1 Botanical Scented Candle + Brass Plaque "${engraving}"`,
           amount: `${qty} loofah + ${qty} candle`,
           orderNeeded: true,
         },
@@ -811,23 +811,23 @@ export function resolveBlueprintForOrderItem(
           stepNumber: 1,
           phase: '3d-print',
           title: `3D Print 10-Bar Master Rack + Velvet Interior Dividers`,
-          actionDetail: `Prepare 10-cavity 150g 50/50 architectural silicone molds & print flocked velvet compartment grid fitted for ${soapCase.name}.`,
+          actionDetail: `Prepare 10-cavity 150g dual-layer silicone molds & print flocked velvet compartment grid fitted for ${soapCase.name}.`,
           durationBadge: 'Print ~2.5 hrs',
         },
         {
           id: `${orderPrefix}_s2`,
           stepNumber: 2,
           phase: 'procurement',
-          title: `Order Stone Chest, 24k Gold Leaf, 1 Loofah & 1 50/50 Candle`,
-          actionDetail: `Pull ${soapCase.stoneType} marble box, brass plaque stamped "${engraving}", ${item.scentName || 'Champagne silk ribbon'}, 1 loofah scrubber, and 1 color-matched 50/50 candle.`,
+          title: `Order Stone Chest, 24k Gold Leaf, 1 Loofah & 1 Botanical Candle`,
+          actionDetail: `Pull ${soapCase.stoneType} marble box, brass plaque stamped "${engraving}", ${item.scentName || 'Champagne silk ribbon'}, 1 loofah scrubber, and 1 color-matched botanical candle.`,
           durationBadge: 'Prep 30 min',
         },
         {
           id: `${orderPrefix}_s3`,
           stepNumber: 3,
           phase: 'compounding',
-          title: `Pour All 10 Dual-Pour Botanical 50/50 Bars`,
-          actionDetail: `Batch-pour crystal translucent halves (68°C -> 58°C) followed by whipped cream halves (54°C) using each bar's sub-recipe below.`,
+          title: `Pour All 10 Dual-Pour Botanical 24K Gold Bars`,
+          actionDetail: `Batch-pour crystal translucent layers (68°C -> 58°C) followed by whipped cream layers (54°C) using each bar's sub-recipe below.`,
           durationBadge: 'Batch ~3 hrs',
         },
         {
@@ -835,7 +835,7 @@ export function resolveBlueprintForOrderItem(
           stepNumber: 4,
           phase: 'cure-freeze',
           title: `Deep Freeze Release (45m) + Press & Cure 30 Days`,
-          actionDetail: `Flash-chill molds at -18°C (45 mins) for razor-clean 50/50 seams, then cure all 10 bars on cedar racks for 30 days.`,
+          actionDetail: `Flash-chill molds at -18°C (45 mins) for razor-clean botanical seams, then cure all 10 bars on cedar racks for 30 days.`,
           durationBadge: 'Freeze 45m + Cure 30d',
         },
         {
@@ -843,7 +843,7 @@ export function resolveBlueprintForOrderItem(
           stepNumber: 5,
           phase: 'finishing',
           title: `Assemble Sealed Coffret & Wax-Stamp Gift Box`,
-          actionDetail: `Place all 10 parchment-wrapped bars, 1 loofah & 1 50/50 candle into marble chest, fix engraved brass plaque "${engraving}", tie ribbon, and stamp Maison wax seal.`,
+          actionDetail: `Place all 10 parchment-wrapped bars, 1 loofah & 1 botanical candle into marble chest, fix engraved brass plaque "${engraving}", tie ribbon, and stamp Maison wax seal.`,
           durationBadge: 'Finish 20 min',
         },
       ],
@@ -851,7 +851,7 @@ export function resolveBlueprintForOrderItem(
     };
   }
 
-  // 3. Check Bath Bomb Marble Cases (9 Bombs + 1 Loofah + 1 50/50 Candle)
+  // 3. Check Bath Bomb Marble Cases (9 Bombs + 1 Loofah + 1 Botanical Candle)
   const bombCase = BATH_BOMB_MARBLE_CASES.find((c) => c.id === item.editionId);
   if (bombCase) {
     const childIds = [...bombCase.darkBombIds, ...bombCase.brightBombIds, ...bombCase.holidayBombIds];
@@ -911,7 +911,7 @@ export function resolveBlueprintForOrderItem(
           stepNumber: 2,
           phase: 'procurement',
           title: `Pull Marble Chest, 24k Gold Leaf, 1 Loofah, 1 Candle & Brass Plaque`,
-          actionDetail: `Stage stone coffret, 1 loofah disc, 1 matching 50/50 aromatic candle, 24k gold cores, and engrave brass plaque "${engraving}".`,
+          actionDetail: `Stage stone coffret, 1 loofah disc, 1 matching botanical scented candle, 24k gold cores, and engrave brass plaque "${engraving}".`,
           durationBadge: 'Prep 25 min',
         },
         {
@@ -934,8 +934,8 @@ export function resolveBlueprintForOrderItem(
           id: `${orderPrefix}_s5`,
           stepNumber: 5,
           phase: 'finishing',
-          title: `Pack 9 Sealed Spheres + 1 Loofah + 1 50/50 Candle & Wax-Seal Box`,
-          actionDetail: `Arrange 3×3 spheres + 1 loofah + 1 matching 50/50 candle cleanly in stone case, tie ribbon (${item.scentName}), mount engraved plaque "${engraving}", and stamp wax seal.`,
+          title: `Pack 9 Sealed Spheres + 1 Loofah + 1 Botanical Candle & Wax-Seal Box`,
+          actionDetail: `Arrange 3×3 spheres + 1 loofah + 1 matching botanical candle cleanly in stone case, tie ribbon (${item.scentName}), mount engraved plaque "${engraving}", and stamp wax seal.`,
           durationBadge: 'Pack 20 min',
         },
       ],

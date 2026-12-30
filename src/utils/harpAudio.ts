@@ -4,6 +4,48 @@
 export type SeasonKey = 'spring' | 'summer' | 'autumn' | 'winter';
 export type MusicTuneStyle = 'off' | 'kalimba' | 'ukulele' | 'steelpan';
 export type NatureSoundscapeId = 'off' | 'rainforest' | 'seashore' | 'birdsong';
+export type AmbientNatureTrackId =
+  | 'waterfall-birds'
+  | 'rain-bamboo'
+  | 'morning-chimes'
+  | 'spa-breeze';
+
+export const AMBIENT_NATURE_TRACKS: ReadonlyArray<{
+  id: AmbientNatureTrackId;
+  labelEn: string;
+  labelTh: string;
+  descEn: string;
+  descTh: string;
+}> = [
+  {
+    id: 'waterfall-birds',
+    labelEn: 'Waterfall & Jungle Birds',
+    labelTh: 'น้ำตกและนกป่าเขตร้อน',
+    descEn: 'Soft stream, distant birdsong & botanical chimes',
+    descTh: 'เสียงน้ำตกแผ่วเบา นกร้อง และกระดิ่งลม',
+  },
+  {
+    id: 'rain-bamboo',
+    labelEn: 'Soft Rain & Bamboo',
+    labelTh: 'ฝนปรอยและสวนไผ่',
+    descEn: 'Gentle warm rainfall with serene bamboo water garden',
+    descTh: 'สายฝนอ่อนโยนผสานเสียงไผ่ในสวนเซน',
+  },
+  {
+    id: 'morning-chimes',
+    labelEn: 'Morning Chimes',
+    labelTh: 'กระดิ่งลมยามเช้า',
+    descEn: 'Sunlit breeze with crystalline pentatonic wind chimes',
+    descTh: 'สายลมอ่อนและกระดิ่งลมใสเบาสบาย',
+  },
+  {
+    id: 'spa-breeze',
+    labelEn: 'Quiet Spa Breeze',
+    labelTh: 'สายลมสปาเงียบสงบ',
+    descEn: 'Silky low breeze and warm harmonic singing bowl',
+    descTh: 'สายลมนุ่มละมุนและคลื่นเสียงขันธิเบตแผ่วเบา',
+  },
+];
 export type HarpScaleKey =
   | 'luminous'
   | 'mint'
@@ -712,10 +754,16 @@ class IslandAcousticEngine {
   private jungleChimeTimerId: number | null = null;
   private jungleBirdTimerId: number | null = null;
   private jungleVolume = 0.2;
+  private ambientVolume = 0.2;
+  private activeAmbientTrack: AmbientNatureTrackId = 'waterfall-birds';
   private junglePlaying = false;
 
   public getJungleVolume(): number {
-    return this.jungleVolume;
+    return this.ambientVolume;
+  }
+
+  public getActiveAmbientTrack(): AmbientNatureTrackId {
+    return this.activeAmbientTrack;
   }
 
   public isJungleSanctuaryActive(): boolean {
@@ -723,33 +771,34 @@ class IslandAcousticEngine {
   }
 
   public setJungleVolume(level: number) {
-    const clamped = Math.max(0, Math.min(1, level));
-    this.jungleVolume = clamped;
-    if (this.jungleGain && this.ctx) {
-      this.jungleGain.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.25);
-    }
+    this.setAmbientVolume(level);
   }
 
   /**
-   * Gentle waterfall + sparkling wind chime + soft tropical birdsong ambient layer.
-   * Defaults to 20% volume and must be started from a user interaction to respect browser autoplay rules.
+   * Seamless looping Web Audio nature soundscape with smooth fade-in/out.
+   * Defaults to 20% volume and starts safely on user interaction.
    */
-  public startJungleSanctuary(initialVolume = this.jungleVolume) {
+  public startJungleSanctuary(
+    initialVolume = this.ambientVolume,
+    track: AmbientNatureTrackId = this.activeAmbientTrack,
+  ) {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
     this.stopJungleSanctuary();
     const targetVolume = Math.max(0, Math.min(1, initialVolume));
     this.jungleVolume = targetVolume;
+    this.ambientVolume = targetVolume;
+    this.activeAmbientTrack = track;
     this.junglePlaying = true;
 
     const now = ctx.currentTime;
     this.jungleGain = ctx.createGain();
     this.jungleGain.gain.setValueAtTime(0.0001, now);
-    this.jungleGain.gain.linearRampToValueAtTime(targetVolume, now + 1.1);
+    this.jungleGain.gain.linearRampToValueAtTime(Math.max(0.0001, targetVolume), now + 0.75);
     this.jungleGain.connect(ctx.destination);
 
-    // 1. Gentle sunlit jungle waterfall (warm pink noise through soft bandpass + lowpass + slow flow LFO)
+    // 1. Seamless looping organic noise bed shaped per nature track
     const bufferSize = ctx.sampleRate * 4;
     const waterBuf = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const ch = waterBuf.getChannelData(0);
@@ -772,23 +821,32 @@ class IslandAcousticEngine {
 
     const highpass = ctx.createBiquadFilter();
     highpass.type = 'highpass';
-    highpass.frequency.setValueAtTime(160, now);
+    highpass.frequency.setValueAtTime(
+      track === 'rain-bamboo' ? 420 : track === 'morning-chimes' ? 280 : track === 'spa-breeze' ? 90 : 160,
+      now,
+    );
 
     this.jungleWaterFilter = ctx.createBiquadFilter();
     this.jungleWaterFilter.type = 'lowpass';
-    this.jungleWaterFilter.frequency.setValueAtTime(1050, now);
-    this.jungleWaterFilter.Q.setValueAtTime(0.6, now);
+    this.jungleWaterFilter.frequency.setValueAtTime(
+      track === 'rain-bamboo' ? 2100 : track === 'morning-chimes' ? 820 : track === 'spa-breeze' ? 540 : 1050,
+      now,
+    );
+    this.jungleWaterFilter.Q.setValueAtTime(track === 'spa-breeze' ? 1.1 : 0.6, now);
 
     this.jungleWaterLfo = ctx.createOscillator();
     this.jungleWaterLfo.type = 'sine';
-    this.jungleWaterLfo.frequency.setValueAtTime(0.085, now);
+    this.jungleWaterLfo.frequency.setValueAtTime(track === 'spa-breeze' ? 0.05 : 0.085, now);
     const lfoGain = ctx.createGain();
-    lfoGain.gain.setValueAtTime(190, now);
+    lfoGain.gain.setValueAtTime(track === 'rain-bamboo' ? 260 : 170, now);
     this.jungleWaterLfo.connect(lfoGain);
     lfoGain.connect(this.jungleWaterFilter.frequency);
 
     const waterLevel = ctx.createGain();
-    waterLevel.gain.setValueAtTime(0.42, now);
+    waterLevel.gain.setValueAtTime(
+      track === 'morning-chimes' ? 0.24 : track === 'spa-breeze' ? 0.32 : 0.42,
+      now,
+    );
 
     this.jungleWaterSource.connect(highpass);
     highpass.connect(this.jungleWaterFilter);
@@ -798,8 +856,11 @@ class IslandAcousticEngine {
     this.jungleWaterSource.start(now);
     this.jungleWaterLfo.start(now);
 
-    // 2. Soft botanical wind chimes (delicate pentatonic shimmer every ~4.2s)
-    const chimeNotes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+    // 2. Soft botanical wind chimes (delicate pentatonic shimmer)
+    const chimeNotes =
+      track === 'morning-chimes'
+        ? [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51]
+        : [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
     const playSoftChime = () => {
       if (!this.junglePlaying || !this.ctx || !this.jungleGain) return;
       const t0 = this.ctx.currentTime;
@@ -817,9 +878,10 @@ class IslandAcousticEngine {
       overtoneGain.gain.setValueAtTime(0.18, t0);
       overtoneGain.gain.exponentialRampToValueAtTime(0.004, t0 + 0.8);
 
+      const peak = track === 'morning-chimes' ? 0.14 : 0.1;
       env.gain.setValueAtTime(0.0001, t0);
-      env.gain.linearRampToValueAtTime(0.11, t0 + 0.02);
-      env.gain.exponentialRampToValueAtTime(0.0005, t0 + 2.6);
+      env.gain.linearRampToValueAtTime(peak, t0 + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.0005, t0 + 2.8);
 
       osc.connect(env);
       overtone.connect(overtoneGain);
@@ -828,11 +890,11 @@ class IslandAcousticEngine {
 
       osc.start(t0);
       overtone.start(t0);
-      osc.stop(t0 + 2.7);
+      osc.stop(t0 + 2.9);
       overtone.stop(t0 + 1.0);
     };
 
-    // 3. Soft joyful tropical birdsong trill every ~5.6s
+    // 3. Soft tropical birdsong trill
     const playJungleBird = () => {
       if (!this.junglePlaying || !this.ctx || !this.jungleGain) return;
       const baseChoices = [1318.5, 1480.0, 1568.0, 1760.0];
@@ -860,15 +922,86 @@ class IslandAcousticEngine {
       });
     };
 
-    window.setTimeout(() => {
-      if (this.junglePlaying) playSoftChime();
-    }, 550);
-    window.setTimeout(() => {
-      if (this.junglePlaying) playJungleBird();
-    }, 1500);
+    // 4. Warm hollow bamboo water-garden knock (for Soft Rain & Bamboo)
+    const playBambooKnock = () => {
+      if (!this.junglePlaying || !this.ctx || !this.jungleGain) return;
+      const t0 = this.ctx.currentTime;
+      const baseFreq = [293.66, 329.63, 392.0, 440.0][Math.floor(Math.random() * 4)];
+      const osc = this.ctx.createOscillator();
+      const env = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(baseFreq * 1.06, t0);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.88, t0 + 0.18);
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.linearRampToValueAtTime(0.13, t0 + 0.012);
+      env.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.34);
+      osc.connect(env);
+      env.connect(this.jungleGain);
+      osc.start(t0);
+      osc.stop(t0 + 0.36);
+    };
 
-    this.jungleChimeTimerId = window.setInterval(playSoftChime, 4200);
-    this.jungleBirdTimerId = window.setInterval(playJungleBird, 5600);
+    // 5. Gentle warm singing-bowl breath (for Quiet Spa Breeze)
+    const playSpaBowl = () => {
+      if (!this.junglePlaying || !this.ctx || !this.jungleGain) return;
+      const t0 = this.ctx.currentTime;
+      const freq = [261.63, 329.63, 392.0][Math.floor(Math.random() * 3)];
+      const osc = this.ctx.createOscillator();
+      const env = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.linearRampToValueAtTime(0.07, t0 + 0.7);
+      env.gain.exponentialRampToValueAtTime(0.0005, t0 + 4.4);
+      osc.connect(env);
+      env.connect(this.jungleGain);
+      osc.start(t0);
+      osc.stop(t0 + 4.5);
+    };
+
+    if (track === 'waterfall-birds') {
+      window.setTimeout(() => {
+        if (this.junglePlaying) playSoftChime();
+      }, 550);
+      window.setTimeout(() => {
+        if (this.junglePlaying) playJungleBird();
+      }, 1500);
+      this.jungleChimeTimerId = window.setInterval(playSoftChime, 4200);
+      this.jungleBirdTimerId = window.setInterval(playJungleBird, 5600);
+    } else if (track === 'rain-bamboo') {
+      window.setTimeout(() => {
+        if (this.junglePlaying) playBambooKnock();
+      }, 750);
+      this.jungleChimeTimerId = window.setInterval(playBambooKnock, 3600);
+    } else if (track === 'morning-chimes') {
+      window.setTimeout(() => {
+        if (this.junglePlaying) playSoftChime();
+      }, 350);
+      window.setTimeout(() => {
+        if (this.junglePlaying) playJungleBird();
+      }, 2400);
+      this.jungleChimeTimerId = window.setInterval(playSoftChime, 2900);
+      this.jungleBirdTimerId = window.setInterval(playJungleBird, 7200);
+    } else {
+      window.setTimeout(() => {
+        if (this.junglePlaying) playSpaBowl();
+      }, 450);
+      this.jungleChimeTimerId = window.setInterval(playSpaBowl, 5200);
+    }
+  }
+
+  public setAmbientVolume(volume: number) {
+    const safeVol = Math.max(0, Math.min(1, volume));
+    this.ambientVolume = safeVol;
+    if (this.ctx && this.jungleGain && this.junglePlaying) {
+      const now = this.ctx.currentTime;
+      try {
+        this.jungleGain.gain.cancelScheduledValues(now);
+        this.jungleGain.gain.setTargetAtTime(Math.max(0.0001, safeVol), now, 0.08);
+      } catch {
+        // Ignore gain automation issues
+      }
+    }
   }
 
   public stopJungleSanctuary() {
@@ -881,20 +1014,50 @@ class IslandAcousticEngine {
       window.clearInterval(this.jungleBirdTimerId);
       this.jungleBirdTimerId = null;
     }
-    try {
-      this.jungleWaterSource?.stop();
-      this.jungleWaterSource?.disconnect();
-      this.jungleWaterLfo?.stop();
-      this.jungleWaterLfo?.disconnect();
-      this.jungleWaterFilter?.disconnect();
-      this.jungleGain?.disconnect();
-    } catch {
-      // Ignore already stopped audio nodes
-    }
+    const oldGain = this.jungleGain;
+    const oldWater = this.jungleWaterSource;
+    const oldLfo = this.jungleWaterLfo;
+    const oldFilter = this.jungleWaterFilter;
+
     this.jungleWaterSource = null;
     this.jungleWaterLfo = null;
     this.jungleWaterFilter = null;
     this.jungleGain = null;
+
+    if (this.ctx && oldGain) {
+      const now = this.ctx.currentTime;
+      try {
+        oldGain.gain.cancelScheduledValues(now);
+        oldGain.gain.setValueAtTime(Math.max(0.0001, oldGain.gain.value), now);
+        oldGain.gain.linearRampToValueAtTime(0.0001, now + 0.28);
+      } catch {
+        // Ignore fade-out scheduling errors
+      }
+      window.setTimeout(() => {
+        try {
+          oldWater?.stop();
+          oldWater?.disconnect();
+          oldLfo?.stop();
+          oldLfo?.disconnect();
+          oldFilter?.disconnect();
+          oldGain.disconnect();
+        } catch {
+          // Ignore already stopped audio nodes
+        }
+      }, 310);
+      return;
+    }
+
+    try {
+      oldWater?.stop();
+      oldWater?.disconnect();
+      oldLfo?.stop();
+      oldLfo?.disconnect();
+      oldFilter?.disconnect();
+      oldGain?.disconnect();
+    } catch {
+      // Ignore already stopped audio nodes
+    }
   }
 
   public stop() {
@@ -904,3 +1067,4 @@ class IslandAcousticEngine {
 }
 
 export const harpEngine = new IslandAcousticEngine();
+

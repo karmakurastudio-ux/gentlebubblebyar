@@ -1,5 +1,47 @@
 {
   "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Cloud-synced customer profile containing display name, email, avatar choice, birthday, address, and delivery preference.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "avatarId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "defaultAddress": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "deliveryPreference": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "updatedAt"]
+    },
     "UserHistoryEntry": {
       "title": "UserHistoryEntry",
       "description": "Saved browsing or reservation activity entry owned by a signed-in shopper.",
@@ -253,9 +295,44 @@
         }
       },
       "required": ["totalSold", "updatedAt"]
+    },
+    "GuestbookEntry": {
+      "title": "GuestbookEntry",
+      "description": "Public visitor guestbook note, mood rating, and favorite scent.",
+      "type": "object",
+      "properties": {
+        "visitorName": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 280
+        },
+        "rating": {
+          "type": "number"
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["serene", "radiant", "blissful", "gifted"]
+        },
+        "favoriteScent": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["visitorName", "note", "rating", "mood", "createdAt"]
     }
   },
   "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile synced across devices for userId."
+    },
     "/users/{userId}/history/{entryId}": {
       "schema": { "$ref": "#/entities/UserHistoryEntry" },
       "description": "Private saved viewing and interaction history belonging to userId."
@@ -275,6 +352,10 @@
     "/site_metrics/{metricId}": {
       "schema": { "$ref": "#/entities/SiteCounter" },
       "description": "Publicly readable sold counter metrics."
+    },
+    "/guestbook_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/GuestbookEntry" },
+      "description": "Public visitor guestbook wall notes with strict length and field validation."
     }
   }
 }

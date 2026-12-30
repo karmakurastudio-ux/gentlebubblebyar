@@ -1,20 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="GentleBubble by AR">
   <defs>
-    <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#D7B26D" />
-      <stop offset="50%" stop-color="#B5823B" />
-      <stop offset="100%" stop-color="#E7CA8B" />
-    </linearGradient>
-    <radialGradient id="tubShade" cx="50%" cy="35%" r="65%">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="100%" stop-color="#EFE7DC" />
+    <radialGradient id="canopyBg" cx="35%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#3F6E4A" />
+      <stop offset="100%" stop-color="#22442D" />
     </radialGradient>
+    <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6DE9D" />
+      <stop offset="50%" stop-color="#D4A24C" />
+      <stop offset="100%" stop-color="#F2D28B" />
+    </linearGradient>
+    <linearGradient id="tubBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF8" />
+      <stop offset="100%" stop-color="#EFE4D2" />
+    </linearGradient>
   </defs>
-  <circle cx="32" cy="32" r="30" fill="#FAF6F0" stroke="url(#goldRing)" stroke-width="2.2" />
-  <circle cx="22" cy="22" r="4.5" fill="#C9A3D4" fill-opacity="0.65" stroke="#B487C4" stroke-width="0.7" />
-  <circle cx="35" cy="18" r="5" fill="#EAD090" fill-opacity="0.75" stroke="#C7A054" stroke-width="0.7" />
-  <circle cx="44" cy="24" r="3.6" fill="#89C2EB" fill-opacity="0.65" stroke="#68A4D2" stroke-width="0.7" />
-  <circle cx="28" cy="27" r="3.1" fill="#EAD090" fill-opacity="0.7" />
-  <path d="M14 33.5h36c-1.4 8.2-7.2 12.5-18 12.5S15.4 41.7 14 33.5z" fill="url(#tubShade)" stroke="#B5823B" stroke-width="1.6" stroke-linejoin="round" />
-  <path d="M21.5 45.2l-1.5 4.2M42.5 45.2l1.5 4.2" stroke="#B5823B" stroke-width="2" stroke-linecap="round" />
+  <!-- Deep emerald jungle medallion with luminous 24K gold rim for crisp 16px-512px legibility -->
+  <circle cx="32" cy="32" r="29.5" fill="url(#canopyBg)" stroke="url(#goldRim)" stroke-width="3.2" />
+  <circle cx="32" cy="32" r="25.8" fill="none" stroke="#F6DE9D" stroke-opacity="0.35" stroke-width="0.9" />
+  <!-- Luminous botanical foam bubbles -->
+  <circle cx="21.5" cy="22" r="5" fill="#F8E7B8" fill-opacity="0.92" stroke="#D4A24C" stroke-width="1" />
+  <circle cx="34" cy="17.5" r="6" fill="#FFFDF8" fill-opacity="0.95" stroke="#E4BD70" stroke-width="1.1" />
+  <circle cx="44.5" cy="23.5" r="4.3" fill="#DDEFD8" fill-opacity="0.92" stroke="#B6D9B2" stroke-width="1" />
+  <circle cx="28" cy="26.5" r="3.4" fill="#F6DE9D" fill-opacity="0.9" />
+  <!-- Porcelain clawfoot bathtub -->
+  <path d="M13 33.5h38c-1.5 9.2-7.5 13.8-19 13.8S14.5 42.7 13 33.5z" fill="url(#tubBody)" stroke="url(#goldRim)" stroke-width="2" stroke-linejoin="round" />
+  <rect x="11.5" y="31.5" width="41" height="3.2" rx="1.6" fill="url(#goldRim)" />
+  <path d="M21 46.8l-1.8 4.4M43 46.8l1.8 4.4" stroke="url(#goldRim)" stroke-width="2.4" stroke-linecap="round" />
 </svg>

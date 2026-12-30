@@ -67,8 +67,8 @@ export const LUXURY_FRUIT_DUOS_LINE: FruitDuoCreation[] = [
     endSouvenirTh: 'ทองคำเปลวแท้ 24K + ร่องแกะสลักแนวทแยง',
     activeHeadlineEn: '5.0% Brightening Vitamin C · Sun-Ripe Alphonso Mango',
     activeHeadlineTh: 'วิตามินซี 5.0% เพื่อผิวกระจ่างใส · มะม่วงอัลฟองโซสุกฉ่ำ',
-    halfSplitNoteEn: '50% Translucent Sunlit Mango Jelly / 50% Creamy Jasmine Rice Sablé',
-    halfSplitNoteTh: '50% เจลใสสีมะม่วงสุกส่องแสง / 50% ครีมซาเบล่ข้าวมะลิ',
+    halfSplitNoteEn: 'Sunlit Alphonso Mango Crystal · Creamy Jasmine Rice Butter',
+    halfSplitNoteTh: 'คริสตัลสีมะม่วงสุกส่องแสง · ครีมซาเบล่ข้าวมะลิ',
     editionNumber: 'FD-I',
     batchHarvestId: 'FD#104-GBC',
     name: 'Mangifera Lumina · Alphonso & Jasmine Sablé',
@@ -148,8 +148,8 @@ export const LUXURY_FRUIT_DUOS_LINE: FruitDuoCreation[] = [
     endSouvenirTh: 'ทองโรสโกลด์ 24K + ร่องสลักประจำยุค',
     activeHeadlineEn: '3.0% Kojic Glow + 2.0% Vit C · Mara Strawberry',
     activeHeadlineTh: 'โคจิก 3.0% + วิตามินซี 2.0% · สตรอว์เบอร์รี่มารา เดอ บัว',
-    halfSplitNoteEn: '50% Translucent Rose-Ruby Strawberry Jelly / 50% Sweet Almond Cream',
-    halfSplitNoteTh: '50% เจลใสสตรอว์เบอร์รี่สีชมพูระเรื่อ / 50% ครีมซาเบล่อัลมอนด์',
+    halfSplitNoteEn: 'Rose-Ruby Strawberry Crystal · Sweet Almond Whipped Cream',
+    halfSplitNoteTh: 'คริสตัลสตรอว์เบอร์รี่สีชมพูระเรื่อ · ครีมซาเบล่อัลมอนด์',
     editionNumber: 'FD-II',
     batchHarvestId: 'FD#108-GBK',
     name: 'Fragaria Alba · Mara Strawberry & Rose Milk',
@@ -233,8 +233,8 @@ export const LUXURY_FRUIT_DUOS_LINE: FruitDuoCreation[] = [
     endSouvenirTh: 'ทองคำเปลว 24K + ร่องสลักฟรักทัล',
     activeHeadlineEn: '10.0% Dead Sea Silt + Kelp + 85% Valrhona Dark Choco',
     activeHeadlineTh: 'โคลนทะเลเดดซี 10% สาหร่ายเคลป์ และดาร์กช็อกโกแลต 85%',
-    halfSplitNoteEn: '50% Brownish Translucent Dead Sea Seaweed Jelly / 50% Opaque Dark Choco Sablé',
-    halfSplitNoteTh: '50% เจลโปร่งแสงสีน้ำตาลอำพันโคลนเดดซีและสาหร่าย / 50% ซาเบล่ดาร์กช็อกโกแลตทึบ',
+    halfSplitNoteEn: 'Amber Dead Sea Seaweed Crystal · Velvet Dark Choco Butter',
+    halfSplitNoteTh: 'คริสตัลสีอำพันโคลนเดดซีและสาหร่าย · ซาเบล่ดาร์กช็อกโกแลต',
     editionNumber: 'FD-III',
     batchHarvestId: 'FD#201-GBM',
     name: 'Abyssal Maris · Dead Sea Kelp & Dark Choco',
@@ -314,8 +314,8 @@ export const LUXURY_FRUIT_DUOS_LINE: FruitDuoCreation[] = [
     endSouvenirTh: 'ทองโรสโกลด์ 24K + ร่องแกะสลักแนวทแยง',
     activeHeadlineEn: '2.0% Salicylic Acid (BHA) · Dark Ruby Strawberry + Noir Cacao',
     activeHeadlineTh: 'ซาลิไซลิก 2.0% BHA · สตรอว์เบอร์รี่ทับทิมดำและซาเบล่โกโก้',
-    halfSplitNoteEn: '50% Dark Garnet Strawberry Jelly / 50% Creamy Obsidian Cacao',
-    halfSplitNoteTh: '50% เจลสตรอว์เบอร์รี่สีโกเมนเข้ม / 50% ครีมโกโก้ออบซิเดียน',
+    halfSplitNoteEn: 'Dark Garnet Strawberry Crystal · Creamy Obsidian Cacao',
+    halfSplitNoteTh: 'คริสตัลสตรอว์เบอร์รี่สีโกเมนเข้ม · ครีมโกโก้ออบซิเดียน',
     editionNumber: 'FD-IV',
     batchHarvestId: 'FD#206-GBS',
     name: 'Nocturne Fragaria · Garnet Berry & Obsidian Sablé',
@@ -400,8 +400,8 @@ export const LUXURY_FRUIT_DUOS_LINE: FruitDuoCreation[] = [
     endSouvenirTh: 'ทองคำเปลวคู่ 24K + ร่องสลักประจำยุค',
     activeHeadlineEn: '3.0% Vitamin C + 1.0% Salicylic BHA · Mango & Strawberry',
     activeHeadlineTh: 'วิตามินซี 3.0% + ซาลิไซลิก 1.0% · ดูโอมะม่วงและสตรอว์เบอร์รี่',
-    halfSplitNoteEn: '50% Translucent Mango-Strawberry Jewel Gel / 50% Champagne Oat Sablé',
-    halfSplitNoteTh: '50% เจลใสมะม่วงผสานสตรอว์เบอร์รี่ / 50% ครีมซาเบล่แชมเปญและข้าวโอ๊ต',
+    halfSplitNoteEn: 'Mango-Strawberry Jewel Crystal · Champagne Oat Butter',
+    halfSplitNoteTh: 'คริสตัลมะม่วงผสานสตรอว์เบอร์รี่ · ครีมซาเบล่แชมเปญและข้าวโอ๊ต',
     editionNumber: 'FD-V',
     batchHarvestId: 'FD#301-GBCS',
     name: 'Solstice Reserve · Mango, Fragaria & Champagne',
@@ -482,8 +482,8 @@ export const LUXURY_FRUIT_DUOS_LINE: FruitDuoCreation[] = [
     endSouvenirTh: 'ทองโรสโกลด์ 24K + ร่องสลักฟรักทัล',
     activeHeadlineEn: '8.0% Dead Sea Kelp + 1.5% BHA · Mandarin & Dark Choco',
     activeHeadlineTh: 'โคลนเดดซี 8.0% สาหร่ายและซาลิไซลิก 1.5% · ส้มโกโก้เข้ม',
-    halfSplitNoteEn: '50% Translucent Amber-Bronze Seaweed Jelly / 50% Spiced Dark Choco & Mandarin',
-    halfSplitNoteTh: '50% เจลใสสาหร่ายและโคลนทะเลสีน้ำตาล / 50% ครีมโกโก้เข้มและส้มมงคล',
+    halfSplitNoteEn: 'Amber-Bronze Seaweed Crystal · Spiced Dark Choco & Mandarin',
+    halfSplitNoteTh: 'คริสตัลสาหร่ายและโคลนทะเลสีอำพัน · ครีมโกโก้เข้มและส้มมงคล',
     editionNumber: 'FD-VI',
     batchHarvestId: 'FD#309-GBMS',
     name: 'Equinox Sargassum · Mineral Mud, Mandarin & Cacao',
@@ -692,7 +692,7 @@ export function getSoapSideBadges(soap: SoapCreation): SoapSideBadgeSpec[] {
     primaryLabel = `${pctMatch?.[0] ?? '5%'} VIT C`;
     primaryLabelTh = `วิตซี ${pctMatch?.[0] ?? '5%'}`;
     primaryKind = 'vit-c';
-    primaryHex = '#D97B29';
+    primaryHex = '#9A4309';
   } else if (soap.line === 'dark') {
     primaryCode = 'Mg';
     primaryLabel = '4% CACAO';
@@ -704,7 +704,7 @@ export function getSoapSideBadges(soap: SoapCreation): SoapSideBadgeSpec[] {
     primaryLabel = '4% ACTIVES';
     primaryLabelTh = 'พฤกษา 4%';
     primaryKind = 'botanical';
-    primaryHex = '#B5823B';
+    primaryHex = '#7C5318';
   }
 
   const isRoseGold = soap.edibleGoldLeaf === 'rose-gold' || soap.line === 'dark';
@@ -721,18 +721,18 @@ export function getSoapSideBadges(soap: SoapCreation): SoapSideBadgeSpec[] {
     {
       position: 'right',
       code: '24K',
-      shortLabel: isRoseGold ? '24K ROSE AU' : '24K GOLD AU',
+      shortLabel: isRoseGold ? '24K Rose Gold' : '24K Gold Leaf',
       shortLabelTh: isRoseGold ? 'โรสโกลด์ 24K' : 'ทองแท้ 24K',
       kind: 'gold-leaf',
-      accentHex: isRoseGold ? '#C4715E' : '#C89620',
+      accentHex: isRoseGold ? '#8F3F2E' : '#7E590E',
     },
     {
       position: 'right',
       code: '✦',
-      shortLabel: 'CARVED GROOVES',
+      shortLabel: 'Hand-Carved',
       shortLabelTh: 'ร่องแกะสลัก',
       kind: 'souvenir',
-      accentHex: soap.botanicalLayers.crystalColorHex || '#B5823B',
+      accentHex: soap.botanicalLayers.crystalColorHex || '#7C5318',
     },
   ];
 }
@@ -743,10 +743,10 @@ export function getBombSideBadges(bomb: BathBombCreation): SoapSideBadgeSpec[] {
     BathBombCreation['nutrientFocus'],
     { code: string; en: string; th: string; hex: string; kind: SoapSideBadgeSpec['kind'] }
   > = {
-    'wine-vitamins': { code: 'C+', en: '5% VIT C·SALT', th: 'วิตซี 5%·เกลือแร่', hex: '#A83246', kind: 'vit-c' },
-    'milk-peptides': { code: 'B3', en: '4% B3·SALT', th: 'B3 4%·เกลือแร่', hex: '#B5823B', kind: 'botanical' },
-    'marine-tea': { code: 'KELP', en: '12% SEA SALT', th: 'เกลือทะเล 12%', hex: '#2587BE', kind: 'dead-sea' },
-    'roots-salts': { code: 'Mg', en: '15% EPSOM·Zn', th: 'เอปซัม 15%', hex: '#6F5846', kind: 'botanical' },
+    'wine-vitamins': { code: 'C+', en: '5% VIT C·SALT', th: 'วิตซี 5%·เกลือแร่', hex: '#94283B', kind: 'vit-c' },
+    'milk-peptides': { code: 'B3', en: '4% B3·SALT', th: 'B3 4%·เกลือแร่', hex: '#7C5318', kind: 'botanical' },
+    'marine-tea': { code: 'KELP', en: '12% SEA SALT', th: 'เกลือทะเล 12%', hex: '#1B648F', kind: 'dead-sea' },
+    'roots-salts': { code: 'Mg', en: '15% EPSOM·Zn', th: 'เอปซัม 15%', hex: '#634D3C', kind: 'botanical' },
   };
   const primary = focusMap[bomb.nutrientFocus];
 
@@ -762,18 +762,18 @@ export function getBombSideBadges(bomb: BathBombCreation): SoapSideBadgeSpec[] {
     {
       position: 'right',
       code: '24K',
-      shortLabel: isRoseGold ? '24K ROSE AU' : '24K GOLD AU',
+      shortLabel: isRoseGold ? '24K Rose Gold' : '24K Gold Leaf',
       shortLabelTh: isRoseGold ? 'โรสโกลด์ 24K' : 'ทองแท้ 24K',
       kind: 'gold-leaf',
-      accentHex: isRoseGold ? '#C4715E' : '#C89620',
+      accentHex: isRoseGold ? '#8F3F2E' : '#7E590E',
     },
     {
       position: 'right',
       code: '✦',
-      shortLabel: 'SALT CRYSTALS',
+      shortLabel: 'Mineral Salt',
       shortLabelTh: 'เกลือคริสตัลใส',
       kind: 'souvenir',
-      accentHex: bomb.waterHueHex || '#8D7B68',
+      accentHex: bomb.waterHueHex || '#6E5E4E',
     },
   ];
 }
@@ -799,23 +799,23 @@ export function getVaultPairSideBadges(pair: VaultPairedFormulation): SoapSideBa
       shortLabel: pct,
       shortLabelTh: pct,
       kind: pair.categoryId === 'exfoliating-clarifying' ? 'salicylic' : 'monogram',
-      accentHex: pair.soapTopHex || '#8C6239',
+      accentHex: pair.soapTopHex || '#754F2B',
     },
     {
       position: 'right',
       code: '24K',
-      shortLabel: isPinkGold ? '24K ROSE AU' : '24K GOLD AU',
+      shortLabel: isPinkGold ? '24K Rose Gold' : '24K Gold Leaf',
       shortLabelTh: isPinkGold ? 'โรสโกลด์ 24K' : 'ทองแท้ 24K',
       kind: 'gold-leaf',
-      accentHex: isPinkGold ? '#C4715E' : '#C89620',
+      accentHex: isPinkGold ? '#8F3F2E' : '#7E590E',
     },
     {
       position: 'right',
       code: '✦',
-      shortLabel: 'CARVED GROOVES',
+      shortLabel: 'Hand-Carved',
       shortLabelTh: 'ร่องแกะสลัก',
       kind: 'souvenir',
-      accentHex: '#B5823B',
+      accentHex: '#7C5318',
     },
   ];
 }

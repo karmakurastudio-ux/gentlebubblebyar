@@ -88,19 +88,52 @@ test('site.webmanifest and ai-summary.json are valid JSON with verified icon pat
   }
 });
 
-test('index.html has valid Schema.org JSON-LD, Bing/Google meta tags, icons, and 0 broken asset refs', () => {
+test('index.html has valid Schema.org JSON-LD (Organization + Product), concise title/meta, complete icons, and visible initial HTML copy inside #root', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
   assert.ok(html.includes('name="bingbot"'), 'index.html missing bingbot meta');
   assert.ok(html.includes('rel="manifest" href="/site.webmanifest"'), 'index.html missing webmanifest');
   assert.ok(html.includes('href="/favicon.ico"'), 'index.html missing favicon.ico');
+  assert.ok(html.includes('href="/favicon.svg"'), 'index.html missing favicon.svg');
+  assert.ok(html.includes('href="/favicon-16x16.png"'), 'index.html missing favicon-16x16.png');
+  assert.ok(html.includes('href="/favicon-48x48.png"'), 'index.html missing favicon-48x48.png');
+  assert.ok(html.includes('href="/icon-192.png"'), 'index.html missing icon-192.png');
+  assert.ok(html.includes('href="/icon-512.png"'), 'index.html missing icon-512.png');
   assert.ok(html.includes('href="/apple-touch-icon.png"'), 'index.html missing apple-touch-icon');
   assert.ok(html.includes('https://gentlebubblebyar.com/og-preview.jpg'), 'index.html missing og-preview.jpg');
+  assert.ok(html.includes('https://gentlebubblebyar.com/twitter-preview.jpg'), 'index.html missing twitter-preview.jpg');
   assert.ok(html.includes('hreflang="th"') && html.includes('hreflang="en"'), 'index.html missing hreflang');
+
+  // Verify concise, non-truncated <title> and <meta name="description">
+  const titleMatch = html.match(/<title>([^<]+)<\/title>/);
+  assert.ok(titleMatch, 'Missing <title> tag');
+  const decodedTitle = titleMatch[1].replace(/&amp;/g, '&').trim();
+  assert.ok(decodedTitle.includes('GentleBubble by AR'), 'Title must include brand name');
+  assert.ok(decodedTitle.length >= 30 && decodedTitle.length <= 65, `Title length out of optimal range (30-65): ${decodedTitle.length}`);
+
+  const descMatch = html.match(/<meta\s+name="description"\s+content="([^"]+)"/s);
+  assert.ok(descMatch, 'Missing meta description');
+  const decodedDesc = descMatch[1].replace(/&amp;/g, '&').trim();
+  assert.ok(decodedDesc.length >= 115 && decodedDesc.length <= 165, `Meta description length out of optimal range (115-165): ${decodedDesc.length}`);
+  assert.ok(decodedDesc.includes('24K gold botanical scrub soaps'), 'Description should mention 24K gold botanical scrub soaps');
+  assert.ok(decodedDesc.includes('whipped butter bars'), 'Description should mention whipped butter bars');
+  assert.ok(decodedDesc.includes('mineral & vitamin bath bombs'), 'Description should mention mineral & vitamin bath bombs');
+  assert.ok(!html.includes('50/50'), 'index.html must not contain internal 50/50 build-spec phrasing');
+
+  // Verify visible initial HTML inside #root (not empty div + noscript only)
+  const rootMatch = html.match(/<div id="root">([\s\S]*?)<\/div>\s*<script type="module"/);
+  assert.ok(rootMatch, 'Missing pre-rendered initial HTML content inside <div id="root">');
+  const rootHtml = rootMatch[1];
+  assert.ok(rootHtml.includes('<h1'), 'Initial #root HTML must contain a visible <h1> heading');
+  assert.ok(rootHtml.includes('GentleBubble by AR'), 'Initial #root HTML must include real brand name');
+  assert.ok(rootHtml.includes('24K Gold Botanical Soaps'), 'Initial #root HTML must include 24K gold botanical soaps');
+  assert.ok(rootHtml.includes('Whipped Butter'), 'Initial #root HTML must include whipped butter bars');
+  assert.ok(rootHtml.includes('Mineral &amp; Vitamin Bath Bomb'), 'Initial #root HTML must include mineral & vitamin bath bombs');
+  assert.ok(!rootHtml.includes('display:none') && !rootHtml.includes('display: none'), 'Initial #root HTML must stay visible, not hidden');
 
   const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(ldMatch, 'Missing JSON-LD script block in index.html');
-  const ld = JSON.parse(ldMatch[1]) as { '@graph': Array<{ '@type': string }> };
-  const types = new Set(ld['@graph'].map((n) => n['@type']));
+  const ld = JSON.parse(ldMatch[1]) as { '@graph': Array<Record<string, unknown>> };
+  const types = new Set(ld['@graph'].map((n) => String(n['@type'])));
   for (const requiredType of [
     'Organization',
     'Store',
@@ -108,11 +141,15 @@ test('index.html has valid Schema.org JSON-LD, Bing/Google meta tags, icons, and
     'BreadcrumbList',
     'MerchantReturnPolicy',
     'OfferShippingDetails',
+    'Product',
     'ItemList',
     'FAQPage',
   ]) {
     assert.ok(types.has(requiredType), `JSON-LD missing @type: ${requiredType}`);
   }
+  // Ensure no unverified hardcoded aggregateRating or deprecated SearchAction
+  assert.ok(!ldMatch[1].includes('"aggregateRating"'), 'JSON-LD must not contain unverified hardcoded aggregateRating');
+  assert.ok(!ldMatch[1].includes('"SearchAction"'), 'JSON-LD should not contain broken category SearchAction');
 });
 
 test('every image referenced in sitemap.xml, image-sitemap.xml, feed.xml, and SeoHeadSync.tsx exists in public/', () => {

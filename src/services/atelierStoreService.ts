@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   limit,
   onSnapshot,
@@ -15,7 +16,15 @@ import {
 import { db, handleFirestoreError, OperationType } from '../firebase';
 
 export const BASE_ATELIER_SOLD_COUNT = 1428;
-export const ADMIN_BOOTSTRAP_EMAIL = 'ipedmaak@gmail.com';
+export const ADMIN_BOOTSTRAP_EMAIL = 'karmakurastudio@gmail.com';
+export const ADMIN_BOOTSTRAP_EMAILS = ['karmakurastudio@gmail.com', 'ipedmaak@gmail.com'] as const;
+
+export function isAdminBootstrapEmail(email?: string | null): boolean {
+  if (!email) return false;
+  return ADMIN_BOOTSTRAP_EMAILS.includes(
+    email.trim().toLowerCase() as (typeof ADMIN_BOOTSTRAP_EMAILS)[number],
+  );
+}
 const LOCAL_EXTRA_SOLD_KEY = 'gentle_bubble_local_extra_sold_v1';
 const LOCAL_ITEM_SOLD_KEY = 'gentle_bubble_item_sold_map_v1';
 const LOCAL_ATELIER_ORDERS_KEY = 'gentle_bubble_atelier_orders_v1';
@@ -272,6 +281,87 @@ export function subscribeUserHistory(
       handleFirestoreError(error, OperationType.LIST, path);
     },
   );
+}
+
+export interface CloudUserProfile {
+  uid: string;
+  displayName: string;
+  email: string;
+  avatarId?: string;
+  dateOfBirth?: string;
+  defaultAddress?: string;
+  deliveryPreference?: string;
+  updatedAtMs?: number;
+}
+
+export async function loadUserProfileFromFirestore(uid: string): Promise<CloudUserProfile | null> {
+  const path = `users/${uid}`;
+  try {
+    const snap = await getDoc(doc(db, 'users', uid));
+    if (!snap.exists()) return null;
+    const data = snap.data();
+    return {
+      uid: String(data.uid ?? uid),
+      displayName: String(data.displayName ?? ''),
+      email: String(data.email ?? ''),
+      avatarId: typeof data.avatarId === 'string' ? data.avatarId : undefined,
+      dateOfBirth: typeof data.dateOfBirth === 'string' ? data.dateOfBirth : undefined,
+      defaultAddress: typeof data.defaultAddress === 'string' ? data.defaultAddress : undefined,
+      deliveryPreference:
+        typeof data.deliveryPreference === 'string' ? data.deliveryPreference : undefined,
+      updatedAtMs: data.updatedAt?.toMillis?.() ?? Date.now(),
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
+export async function saveUserProfileToFirestore(
+  uid: string,
+  profile: {
+    displayName: string;
+    email: string;
+    avatarId?: string;
+    dateOfBirth?: string;
+    defaultAddress?: string;
+    deliveryPreference?: string;
+  },
+): Promise<void> {
+  const path = `users/${uid}`;
+  const cleanEmail = profile.email.trim().toLowerCase().slice(0, 160);
+  const cleanName = (profile.displayName.trim() || cleanEmail.split('@')[0] || 'GentleBubble Guest').slice(
+    0,
+    120,
+  );
+  const payload: Record<string, unknown> = {
+    uid,
+    displayName: cleanName,
+    email: cleanEmail,
+    updatedAt: serverTimestamp(),
+  };
+  if (profile.avatarId?.trim()) payload.avatarId = profile.avatarId.trim().slice(0, 64);
+  if (profile.dateOfBirth?.trim()) payload.dateOfBirth = profile.dateOfBirth.trim().slice(0, 20);
+  if (profile.defaultAddress?.trim()) {
+    payload.defaultAddress = profile.defaultAddress.trim().slice(0, 300);
+  }
+  if (profile.deliveryPreference?.trim()) {
+    payload.deliveryPreference = profile.deliveryPreference.trim().slice(0, 48);
+  }
+
+  try {
+    await setDoc(doc(db, 'users', uid), payload, { merge: true });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteUserProfileFromFirestore(uid: string): Promise<void> {
+  const path = `users/${uid}`;
+  try {
+    await deleteDoc(doc(db, 'users', uid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
 }
 
 export async function clearUserHistory(uid: string): Promise<void> {

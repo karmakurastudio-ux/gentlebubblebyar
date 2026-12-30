@@ -86,20 +86,26 @@ export const SeoAtelierSection: React.FC<SeoAtelierSectionProps> = ({
       }
       setSummaryData({
         ok: true,
-        headline: t.seoGuideTitle,
-        summary: t.seoGuideP1,
+        headline:
+          lang === 'th'
+            ? 'อบอุ่นละมุนใจ ใต้สายน้ำและแสงเทียน'
+            : 'Warm Steam, Soft Lather & Quiet Glow',
+        summary:
+          lang === 'th'
+            ? 'ฟองบัตเตอร์เนียนนุ่มและกลิ่นหอมพฤกษาที่โอบกอดผิวอย่างแผ่วเบา คืนความสงบสบายใจให้ทุกค่ำคืนหลังวันอันยาวนาน'
+            : 'Soft botanical lather, warm mineral mist, and a gentle glow of candlelight—crafted to help you unwind after a long day.',
         ritualPairing:
           lang === 'th'
-            ? 'สบู่ 50/50 ทองคำ 24K · บาธบอมบ์ผลึกเกลือแร่ · เทียนหอม 50/50 เข้าคู่สี'
-            : '50/50 Gold Leaf Bar Soap · Mineral Salt Bath Bomb · Matching 50/50 Candle',
+            ? 'สบู่ทองคำ 24K · บาธบอมบ์ผลึกเกลือแร่ · เทียนหอมกลิ่นพฤกษา'
+            : '24K Gold Bar · Mineral Salt Bath Bomb · Botanical Scented Candle',
         moodTags:
           lang === 'th'
-            ? ['ครึ่งเจลใสครึ่งครีม 50/50', 'ทองคำเปลวแท้ 24K', 'หีบหินอ่อน 4 ชิ้น']
-            : ['50/50 Split Pour', '24k Gold Leaf', 'Marble Quartet Chest'],
+            ? ['ฟองบัตเตอร์นุ่มละมุน', 'ทองคำเปลวแท้ 24K', 'หีบหินอ่อน 4 ชิ้น']
+            : ['Velvet Butter Lather', '24K Gold Leaf', 'Marble Quartet Chest'],
       });
       setIsLoading(false);
     },
-    [getMoodPromptText, lang, t.seoGuideP1, t.seoGuideTitle],
+    [getMoodPromptText, lang],
   );
 
   useEffect(() => {

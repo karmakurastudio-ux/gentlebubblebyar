@@ -130,7 +130,7 @@ export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
         transition={{ duration: 0.2 }}
         role="dialog"
         aria-modal="true"
-        aria-label={`4K Detail View: ${target.title}`}
+        aria-label={`Craft Detail View: ${target.title}`}
         onClick={onClose}
         className="fixed inset-0 z-[80] flex flex-col bg-black/88 backdrop-blur-md text-white p-3 sm:p-6"
       >
@@ -142,7 +142,7 @@ export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em]">
               <ZoomIn className="w-3.5 h-3.5 shrink-0" style={{ color: accentHex }} />
-              <span>{lang === 'th' ? 'มุมมองรายละเอียด 4K' : '4K Craft Detail View'}</span>
+              <span>{lang === 'th' ? 'มุมมองรายละเอียดงานฝีมือ' : 'Craft Detail View'}</span>
               {target.activeBadge && (
                 <>
                   <span aria-hidden="true" className="text-white/40">
@@ -207,7 +207,7 @@ export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close 4K view"
+              aria-label="Close detail view"
               className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
@@ -246,8 +246,8 @@ export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
 
           <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/65 border border-white/15 text-[11px] text-white/85 whitespace-nowrap">
             {lang === 'th'
-              ? 'เลื่อนลูกกลิ้งเมาส์หรือลากภาพเพื่อชมร่องแกะสลักและทอง 24K ชัดระดับ 4K'
-              : 'Scroll or drag to inspect carved grooves & 24k gold craft up to 4×'}
+              ? 'เลื่อนลูกกลิ้งเมาส์หรือลากภาพเพื่อชมร่องแกะสลักและทองคำเปลว 24K อย่างใกล้ชิด'
+              : 'Scroll or drag to inspect hand-carved grooves & 24K gold leaf'}
           </div>
         </div>
       </motion.div>

@@ -196,10 +196,10 @@ export const CategoryTwoArchiveSection: React.FC<CategoryTwoArchiveSectionProps>
                   });
                 }}
                 aria-label={`${t.zoom4kLabel} ${display.name}`}
-                className="absolute top-2.5 right-2.5 z-30 px-2 h-7 rounded-full bg-black/65 hover:bg-black/85 text-white text-[10px] font-bold inline-flex items-center gap-1 border border-white/25 backdrop-blur-sm transition-colors cursor-pointer"
+                title={t.zoom4kLabel}
+                className="absolute top-2.5 right-2.5 z-30 w-7 h-7 rounded-full bg-black/60 hover:bg-black/80 text-white inline-flex items-center justify-center border border-white/25 backdrop-blur-sm transition-colors cursor-pointer"
               >
-                <ZoomIn className="w-3 h-3" />
-                <span>4K</span>
+                <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
 
@@ -330,10 +330,10 @@ export const CategoryTwoArchiveSection: React.FC<CategoryTwoArchiveSectionProps>
                   });
                 }}
                 aria-label={`${t.zoom4kLabel} ${title}`}
-                className="absolute top-2.5 right-2.5 z-30 px-2 h-7 rounded-full bg-black/65 hover:bg-black/85 text-white text-[10px] font-bold inline-flex items-center gap-1 border border-white/25 backdrop-blur-sm transition-colors cursor-pointer"
+                title={t.zoom4kLabel}
+                className="absolute top-2.5 right-2.5 z-30 w-7 h-7 rounded-full bg-black/60 hover:bg-black/80 text-white inline-flex items-center justify-center border border-white/25 backdrop-blur-sm transition-colors cursor-pointer"
               >
-                <ZoomIn className="w-3 h-3" />
-                <span>4K</span>
+                <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
 
@@ -712,8 +712,8 @@ export const CategoryTwoArchiveSection: React.FC<CategoryTwoArchiveSectionProps>
                       className="w-full h-full object-cover"
                     />
                     {onZoomImage && (
-                      <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-black/70 text-white text-[9px] font-bold">
-                        4K
+                      <span className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-black/65 text-white inline-flex items-center justify-center">
+                        <ZoomIn className="w-3 h-3" aria-hidden="true" />
                       </span>
                     )}
                   </button>

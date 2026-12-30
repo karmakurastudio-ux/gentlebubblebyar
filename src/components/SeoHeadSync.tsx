@@ -22,102 +22,102 @@ const ORIGIN_URL = 'https://gentlebubblebyar.com';
 
 const MODE_SEO_META: Record<SeoCatalogMode, ModeSeoMeta> = {
   soaps: {
-    titleEn: 'GentleBubble by AR — 24k Gold Leaf 50/50 Botanical Soaps & Marble Coffrets',
-    titleTh: 'GentleBubble by AR — สบู่ 50/50 ทองคำ 24K ครึ่งเจลใสครึ่งครีม และหีบหินอ่อน',
+    titleEn: 'GentleBubble by AR | 24K Gold Botanical Soaps & Bath Bombs',
+    titleTh: 'GentleBubble by AR | สบู่ทองคำ 24K และบาธบอมบ์กรุงเทพฯ',
     descEn:
-      'Hand-poured 50/50 translucent crystal gel and whipped organic butter soaps with 24k gold leaf, carved scrub grooves, mineral salt bath bombs, and matching marble chests.',
+      'GentleBubble by AR Bangkok artisanal bath rituals: 24K gold botanical scrub soaps, whipped butter bars, mineral & vitamin bath bombs, and carved marble chests.',
     descTh:
-      'สบู่ทำมือผสาน 50/50 ครึ่งเจลใสทองคำ 24K และครึ่งครีมบัตเตอร์นุ่ม พร้อมร่องแกะสลักขัดผิว บาธบอมบ์เกลือแร่ และหีบหินอ่อนคู่เทียนหอม 50/50',
+      'สบู่ทำมือทองคำ 24K และครีมบัตเตอร์นุ่ม บาธบอมบ์เกลือแร่วิตามิน และหีบหินอ่อนแกะสลัก ตำรับงานคราฟต์อาบน้ำจากกรุงเทพฯ โดย GentleBubble by AR',
     photoFilename: '/og-preview.jpg',
-    collectionNameEn: '50/50 Half-Crystal & Gold Leaf Signature Soaps',
-    collectionNameTh: 'คอลเลกชันสบู่ซิกเนเจอร์ 50/50 ครึ่งเจลใสและทองคำ 24K',
+    collectionNameEn: 'GentleBubble by AR 24K Gold Botanical Soaps & Whipped Butter Bars',
+    collectionNameTh: 'คอลเลกชันสบู่ซิกเนเจอร์ทองคำ 24K และครีมบัตเตอร์นุ่ม',
   },
   'bath-bombs': {
-    titleEn: 'Mineral Salt Bath Bombs & Matching Candles | GentleBubble by AR',
-    titleTh: 'บาธบอมบ์ผลึกเกลือแร่และเทียนหอม 50/50 | GentleBubble by AR',
+    titleEn: 'Mineral & Vitamin Bath Bombs | GentleBubble by AR Bangkok',
+    titleTh: 'บาธบอมบ์เกลือแร่และวิตามิน | GentleBubble by AR กรุงเทพฯ',
     descEn:
-      'Slow-risen bath spheres with translucent bath salt crystals, carved fast-dissolve spiral grooves, cellar wines, and silk milk botanicals for deeply soothing warm-water soaks.',
+      'Shop GentleBubble by AR spiral-carved mineral & vitamin bath bombs infused with translucent bath salt crystals, botanical milks, and 24K gold flakes.',
     descTh:
-      'บาธบอมบ์ผลึกเกลือแร่โปร่งแสงแกะร่องเกลียวละลายนุ่ม ผสานน้ำนมอ่อนโยนและสารสกัดพฤกษศาสตร์ เพื่อค่ำคืนอาบน้ำแสนผ่อนคลาย',
+      'บาธบอมบ์เกลือแร่และวิตามินแกะร่องเกลียวละลายนุ่ม ผสานผลึกเกลือแร่โปร่งแสง น้ำนมพฤกษศาสตร์ และทองคำ 24K เพื่อค่ำคืนอาบน้ำแสนผ่อนคลายจาก GentleBubble by AR',
     photoFilename: '/gallery-photos/bb2_bright_epsom_pink_salt_1794908944906.jpg',
-    collectionNameEn: 'Carved Spiral & Mineral Salt Bath Bombs',
-    collectionNameTh: 'บาธบอมบ์ผลึกเกลือแร่และร่องเกลียวละลายน้ำอุ่น',
+    collectionNameEn: 'Mineral & Vitamin Crystal Bath Bombs',
+    collectionNameTh: 'บาธบอมบ์ผลึกเกลือแร่และวิตามิน',
   },
   'fruit-duos': {
-    titleEn: 'Fruit Duos & Dead Sea Kelp Botanical Soaps | GentleBubble by AR',
-    titleTh: 'สบู่ฟรุ๊ตดูโอ มะม่วง สตรอว์เบอร์รี่ และแร่เดดซี | GentleBubble by AR',
+    titleEn: 'Fruit Duos & Dead Sea Scrub Soaps | GentleBubble by AR',
+    titleTh: 'สบู่ฟรุ๊ตดูโอและโคลนทะเลเดดซี | GentleBubble by AR',
     descEn:
-      'Alphonso mango, alpine strawberry, and mineral-rich Dead Sea mud with Valrhona cacao poured 50/50 for sunlit radiance and evening grounding.',
+      'Alphonso mango, crimson strawberry, and mineral-rich Dead Sea mud with cacao poured into whipped butter scrub bars by GentleBubble by AR Bangkok.',
     descTh:
-      'ความฉ่ำใสของมะม่วงอัลฟองโซ สตรอว์เบอร์รี่ และโคลนทะเลเดดซีคู่ดาร์กโกโก้ เทผสาน 50/50 เพื่อผิวโกลว์นุ่มเนียนตลอดวัน',
+      'สบู่ทำมือมะม่วงอัลฟองโซ สตรอว์เบอร์รี่ และโคลนทะเลเดดซีคู่ดาร์กโกโก้ ผสานครีมบัตเตอร์นุ่มและร่องขัดผิวอย่างอ่อนโยน โดย GentleBubble by AR กรุงเทพฯ',
     photoFilename: '/gallery-photos/duo_alphonso_mango_bright_1795424502037.jpg',
-    collectionNameEn: 'Orchard Fruit Duos & Dead Sea Cacao Collection',
-    collectionNameTh: 'คอลเลกชันผลไม้ดูโอและแร่ธาตุทะเลเดดซี',
+    collectionNameEn: 'Fruit Duos & Dead Sea Whipped Butter Soaps',
+    collectionNameTh: 'คอลเลกชันสบู่ฟรุ๊ตดูโอและแร่ธาตุทะเลเดดซี',
   },
   'category-2': {
-    titleEn: 'Bright Dual-Accent 50/50 Archive & Full Catalog | GentleBubble by AR',
-    titleTh: 'คลังสบู่คู่สีไบรท์ 50/50 และตำรับครบชุด | GentleBubble by AR',
+    titleEn: 'Complete Botanical Soap & Bath Ritual Catalog | GentleBubble by AR',
+    titleTh: 'คลังสบู่ทองคำ 24K และบาธบอมบ์ครบทุกสูตร | GentleBubble by AR',
     descEn:
-      'Explore all Bright Dual-Accent 50/50 translucent-to-cream soaps, 24k gold bars, mineral bath bombs, and 4-piece Roman marble quartet gift chests.',
+      'Browse the complete GentleBubble by AR Bangkok library of 24K gold botanical soaps, whipped butter bars, vitamin bath bombs, and 4-piece marble chests.',
     descTh:
-      'สำรวจสบู่คู่สีไบรท์ 50/50 ครึ่งเจลใสครึ่งครีมครบทุกคู่สี พร้อมบาธบอมบ์และหีบหินอ่อน 4 ชิ้นเข้าคู่กลิ่นและสี',
+      'สำรวจคลังสบู่ทองคำ 24K สบู่ครีมบัตเตอร์ บาธบอมบ์เกลือแร่วิตามิน และเซตหีบหินอ่อน 4 ชิ้นครบทุกสูตรจาก GentleBubble by AR กรุงเทพฯ',
     photoFilename: '/gallery-photos/bright_half_yellow_pink_1796177568959.jpg',
-    collectionNameEn: 'Dual-Accent 50/50 Complete Soap & Bath Bomb Archive',
-    collectionNameTh: 'คลังสบู่คู่สีไบรท์ครึ่งใสครึ่งครีมและตำรับครบชุด',
+    collectionNameEn: 'Complete Botanical Soap & Bath Bomb Catalog',
+    collectionNameTh: 'คลังสบู่ทองคำ 24K และบาธบอมบ์ครบทุกสูตร',
   },
   medieval: {
-    titleEn: 'Medieval Abbey Apothecary Soaps & Nero Chests | GentleBubble by AR',
-    titleTh: 'คอลเลกชันศิลปะยุคกลาง และหีบหินอ่อนดำ | GentleBubble by AR',
+    titleEn: 'Medieval Abbey Bath Rituals & Soaps | GentleBubble by AR',
+    titleTh: 'คอลเลกชันศิลปะยุคกลาง สบู่ทองคำ 24K | GentleBubble by AR',
     descEn:
-      'Candlelit abbey herbs, honeyed resin, and heirloom 50/50 soaps paired with mineral bath bombs in carved Nero Marquina marble coffrets.',
+      'Candlelit abbey herbs, forest honey, and 24K gold botanical scrub soaps paired with mineral bath bombs in carved marble coffrets by GentleBubble by AR.',
     descTh:
-      'กลิ่นสมุนไพรโบราณ น้ำผึ้งป่า และแสงเทียนแห่งวิหารยุคกลาง จับคู่สบู่ 50/50 กับบาธบอมบ์ในหีบหินอ่อนดำแกะสลัก',
+      'กลิ่นสมุนไพรโบราณ น้ำผึ้งป่า และสบู่ทองคำ 24K จับคู่บาธบอมบ์เกลือแร่ในหีบหินอ่อนดำแกะสลัก ตำรับอาบน้ำโดย GentleBubble by AR กรุงเทพฯ',
     photoFilename: '/gallery-photos/case_dark_marble_loofah_1794827151204.jpg',
-    collectionNameEn: 'Medieval Art Era Bathing Pairings',
+    collectionNameEn: 'Medieval Art Era Bath Rituals',
     collectionNameTh: 'คอลเลกชันศิลปะยุคกลาง',
   },
   renaissance: {
-    titleEn: 'Renaissance Marble Villa Soaps & Bath Bombs | GentleBubble by AR',
-    titleTh: 'คอลเลกชันศิลปะเรอเนซองส์ และหีบหินอ่อนขาว | GentleBubble by AR',
+    titleEn: 'Renaissance Citrus & Marble Rituals | GentleBubble by AR',
+    titleTh: 'คอลเลกชันศิลปะเรอเนซองส์ | GentleBubble by AR กรุงเทพฯ',
     descEn:
-      'Sunlit Florentine citrus blossom, almond cream, and Calacatta marble bath rituals uniting 50/50 gold leaf bars and mineral spheres.',
+      'Sunlit citrus blossom, whipped almond butter bars, and 24K gold botanical soaps paired with mineral bath bombs and white marble chests by GentleBubble by AR.',
     descTh:
-      'ความอ่อนโยนของดอกส้มอิตาเลียน น้ำนมอัลมอนด์ และหินอ่อนคาลากัตตา ผสานสบู่ทองคำ 24K และบาธบอมบ์',
+      'ความอ่อนโยนของดอกส้มอิตาเลียน สบู่ครีมบัตเตอร์อัลมอนด์ ทองคำ 24K และบาธบอมบ์เกลือแร่ในหีบหินอ่อนขาว โดย GentleBubble by AR กรุงเทพฯ',
     photoFilename: '/gallery-photos/candle_bright_mango_vitc_1795773094436.jpg',
-    collectionNameEn: 'Renaissance Art Era Bathing Pairings',
+    collectionNameEn: 'Renaissance Art Era Bath Rituals',
     collectionNameTh: 'คอลเลกชันศิลปะเรอเนซองส์',
   },
   baroque: {
-    titleEn: 'Baroque Nocturne Velvet & Gold Leaf Soaps | GentleBubble by AR',
-    titleTh: 'คอลเลกชันศิลปะบาโรก และทองคำ 24K | GentleBubble by AR',
+    titleEn: 'Baroque Velvet & 24K Gold Scrub Soaps | GentleBubble by AR',
+    titleTh: 'คอลเลกชันศิลปะบาโรก ทองคำ 24K | GentleBubble by AR',
     descEn:
-      'Opulent gilded jasmine, roasted cacao crema, and dramatic 50/50 chiaroscuro soap pairings poured for unhurried evening rituals.',
+      'Opulent gilded jasmine, roasted Arabica cacao butter bars, and 24K gold botanical scrub soaps crafted in Bangkok for unhurried evening bath rituals.',
     descTh:
-      'ความหรูหราของดอกมะลิทองคำ ดาร์กโกโก้ และสบู่ 50/50 ทูโทนอันวิจิตรสำหรับค่ำคืนอันแสนพิเศษ',
+      'ความหรูหราของดอกมะลิทองคำ สบู่เอสเปรสโซ่ดาร์กโกโก้ และสบู่ทองคำ 24K ที่รังสรรค์ขึ้นในกรุงเทพฯ เพื่อค่ำคืนอาบน้ำอันแสนพิเศษ',
     photoFilename: '/gallery-photos/tall_espresso_noir_1794830230537.jpg',
-    collectionNameEn: 'Baroque Art Era Bathing Pairings',
+    collectionNameEn: 'Baroque Art Era Bath Rituals',
     collectionNameTh: 'คอลเลกชันศิลปะบาโรก',
   },
   romanticism: {
-    titleEn: 'Romanticism Rose Dew & Cloud Milk Rituals | GentleBubble by AR',
-    titleTh: 'คอลเลกชันศิลปะโรแมนติก และกุหลาบดามัสก์ | GentleBubble by AR',
+    titleEn: 'Romanticism Rose Dew & Butter Soaps | GentleBubble by AR',
+    titleTh: 'คอลเลกชันศิลปะโรแมนติก กุหลาบดามัสก์ | GentleBubble by AR',
     descEn:
-      'Dreamy Damascus rose milk, soft mist, and rose-gold crystal soaps crafted for gentle sensitive skin care.',
+      'Dreamy Damascus rose milk, whipped butter bars, and 24K rose-gold botanical scrub soaps formulated for gentle sensitive skin care in Bangkok.',
     descTh:
-      'ความหวานละมุนของนมกุหลาบดามัสก์ หมอกยามรุ่งอรุณ และสบู่คริสตัลโรสโกลด์ 24K ที่โอบกอดผิวอย่างอ่อนโยน',
+      'ความหวานละมุนของนมกุหลาบดามัสก์ สบู่ครีมบัตเตอร์ และสบู่คริสตัลโรสโกลด์ 24K ที่ดูแลผิวบอบบางอย่างอ่อนโยน โดย GentleBubble by AR กรุงเทพฯ',
     photoFilename: '/gallery-photos/tall_valentine_rose_1794830285499.jpg',
-    collectionNameEn: 'Romanticism Art Era Bathing Pairings',
+    collectionNameEn: 'Romanticism Art Era Bath Rituals',
     collectionNameTh: 'คอลเลกชันศิลปะโรแมนติก',
   },
   enlightenment: {
-    titleEn: 'Enlightenment Morning Tea & Jasmine Soaps | GentleBubble by AR',
-    titleTh: 'คอลเลกชันศิลปะภูมิธรรม ชาขาวและมะลิ | GentleBubble by AR',
+    titleEn: 'Enlightenment White Tea Bath Rituals | GentleBubble by AR',
+    titleTh: 'คอลเลกชันศิลปะภูมิธรรม ชาขาวมะลิ | GentleBubble by AR',
     descEn:
-      'Lucid botanical balance, quiet white tea mist, and checkered marble bath rituals crafted for serene mornings.',
+      'Lucid white tea mist, botanical whipped butter soaps, and mineral salt bath bombs in checkered marble coffrets by GentleBubble by AR Bangkok.',
     descTh:
-      'ความสมดุลอันบริสุทธิ์ของใบชาขาว ละอองน้ำค้างยามเช้า และหีบหินอ่อนลายตารางที่มอบความสงบสบายใจ',
+      'ความสมดุลบริสุทธิ์ของใบชาขาว สบู่ครีมบัตเตอร์พฤกษศาสตร์ และบาธบอมบ์เกลือแร่ในหีบหินอ่อนลายตาราง โดย GentleBubble by AR กรุงเทพฯ',
     photoFilename: '/gallery-photos/case_checkered_occasions_loofah_1794827151713.jpg',
-    collectionNameEn: 'Enlightenment Art Era Bathing Pairings',
+    collectionNameEn: 'Enlightenment Art Era Bath Rituals',
     collectionNameTh: 'คอลเลกชันศิลปะยุคภูมิธรรม',
   },
 };
